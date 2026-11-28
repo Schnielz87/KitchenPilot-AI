@@ -1,0 +1,7 @@
+{
+  "appId": "de.kitchenpilot.app",
+  "appName": "KitchenPilot AI",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

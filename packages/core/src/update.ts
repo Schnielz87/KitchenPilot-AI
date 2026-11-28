@@ -134,3 +134,17 @@ export function verifyDownload(opts: { fileName: string; data: Uint8Array; sumsT
 }
 
 export { ed };
+
+/** Nur Signaturprüfung der Prüfsummenliste (wenn der Hash nativ berechnet wurde, z. B. Android). */
+export function verifySignedSums(sumsText: string, sigBase64: string | null, publicKeyHex: string | null): VerifyResult {
+  if (!publicKeyHex) return { ok: false, reason: 'Kein Update-Signaturschlüssel in dieser App-Version hinterlegt – automatische Installation deaktiviert.' };
+  if (!sigBase64) return { ok: false, reason: 'Release ist nicht signiert.' };
+  try { return ed.verify(b64ToBytes(sigBase64), utf8ToBytes(sumsText), publicKeyHex) ? { ok: true, reason: 'Signatur gültig.' } : { ok: false, reason: 'Signatur der Prüfsummen ungültig – Update abgelehnt.' }; }
+  catch { return { ok: false, reason: 'Signatur der Prüfsummen ungültig – Update abgelehnt.' }; }
+}
+
+export function verifyHash(sumsText: string, fileName: string, sha256HexValue: string): VerifyResult {
+  const expected = parseSums(sumsText).get(fileName);
+  if (!expected) return { ok: false, reason: `Keine Prüfsumme für ${fileName}.` };
+  return expected === sha256HexValue.toLowerCase() ? { ok: true, reason: 'Prüfsumme gültig.' } : { ok: false, reason: 'Prüfsumme stimmt nicht – Datei beschädigt oder manipuliert. Update abgelehnt.' };
+}
