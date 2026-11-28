@@ -1,0 +1,16 @@
+{
+  "name": "kitchenpilot-ai",
+  "private": true,
+  "version": "0.1.0",
+  "description": "KitchenPilot AI – herstellerunabhängige, KI-gestützte Küchenplanung (Android, Windows, Web/PWA)",
+  "workspaces": ["packages/*", "apps/*", "server"],
+  "scripts": {
+    "test": "npm run test -w @kitchenpilot/core && npm run test -w @kitchenpilot/server",
+    "typecheck": "npm run typecheck -w @kitchenpilot/core && npm run typecheck -w @kitchenpilot/web && npm run typecheck -w @kitchenpilot/server",
+    "build:web": "npm run build -w @kitchenpilot/web",
+    "dev:web": "npm run dev -w @kitchenpilot/web",
+    "dev:server": "npm run dev -w @kitchenpilot/server",
+    "docs:roadmap": "node scripts/build-roadmap.mjs"
+  },
+  "engines": { "node": ">=22.13" }
+}
