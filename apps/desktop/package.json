@@ -11,7 +11,8 @@
     "copy-web": "node copy-web.mjs",
     "bundle": "esbuild main.js --bundle --platform=node --format=cjs --target=node22 --external:electron --outfile=dist/main.cjs --log-level=warning",
     "start": "npm run copy-web && npm run bundle && electron .",
-    "dist:win": "npm run copy-web && npm run bundle && electron-builder --win --publish never"
+    "dist:win": "npm run copy-web && npm run bundle && electron-builder --win --publish never",
+    "test": "node --test chatgpt.test.mjs"
   },
   "devDependencies": {
     "electron": "45.5.0",

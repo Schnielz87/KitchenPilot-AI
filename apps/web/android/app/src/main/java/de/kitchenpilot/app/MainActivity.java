@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(KpSecurePlugin.class);
         registerPlugin(KpUpdaterPlugin.class);
         registerPlugin(KpDevicePlugin.class);
+        registerPlugin(KpChatGptPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

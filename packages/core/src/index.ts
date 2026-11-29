@@ -20,3 +20,4 @@ export * from './ai/tools';
 export * from './ai/client';
 export * from './ai/advisor';
 export * from './analysis';
+export * from './research';

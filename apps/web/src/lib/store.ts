@@ -13,7 +13,7 @@ export interface AppSettings {
   theme: 'system' | 'light' | 'dark';
   serverUrl: string;
   aiMode: 'server' | 'device' | 'off';
-  aiProvider: 'anthropic' | 'openai' | 'openai-compatible';
+  aiProvider: 'anthropic' | 'openai' | 'openai-compatible' | 'chatgpt';
   aiBaseUrl: string;
   aiModels: { simple: string; complex: string; vision: string };
   aiMonthlyLimitUsd: number;

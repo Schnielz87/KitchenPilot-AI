@@ -22,7 +22,7 @@ export function Dashboard() {
       <button className="btn" style={{ minHeight: 64 }} onClick={() => go(p ? '/angebote?tab=pruefen' : '/projekte')}>🧾 Bestehendes Angebot prüfen</button>
       <button className="btn" style={{ minHeight: 64 }} onClick={() => go('/projekte')}>▤ Gespeichertes Projekt öffnen ({projects.length})</button>
       <button className="btn" style={{ minHeight: 64 }} onClick={() => go('/koppeln')}>⌁ Am PC weiterplanen</button>
-      <button className="btn" style={{ minHeight: 64 }} onClick={() => go(p ? '/angebote?tab=preise' : '/projekte')}>↻ Preise aktualisieren</button>
+      <button className="btn" style={{ minHeight: 64 }} onClick={() => go(p ? '/angebote?tab=recherche' : '/projekte')}>↻ Preise aktualisieren</button>
     </div>
     {p && d && <>
       {resume && <div className="notice info row"><span>Sie waren zuletzt bei <b>{resume[1]}</b>.</span><span className="spacer" /><button className="btn small primary" onClick={() => go(resume[2])}>Hier weitermachen</button></div>}

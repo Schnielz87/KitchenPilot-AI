@@ -168,7 +168,7 @@
    "phase": 1,
    "status": "Implementiert",
    "goal": "Rechtssichere KI-Anbindung",
-   "description": "Ergebnis: keine allgemein für Drittanwendungen freigegebene ChatGPT-Konto-Verknüpfung bekannt; Nutzung über offizielle API-Schlüssel (OpenAI/Anthropic), getrennt vom App-Login.",
+   "description": "Korrigiert: OpenAI „Sign in with ChatGPT“ für Open-Source-/lokale Apps ist verfügbar und wird genutzt (siehe #075). Zusätzlich API-Schlüssel. Vermarktung: Freigabe über OpenAI-Interessenformular nötig.",
    "depends": [],
    "resources": "–",
    "external": "OpenAI",
@@ -177,7 +177,7 @@
    "effort": "0,5 PT",
    "acceptance": "Entscheidung dokumentiert",
    "tests": "Review",
-   "state": "ARCHITECTURE.md §KI"
+   "state": "Bewertung korrigiert, Umsetzung #075"
   },
   {
    "nr": 10,
@@ -869,7 +869,7 @@
    "effort": "je Händler 2–5 PT",
    "acceptance": "Mind. 1 Händler live mit Quelle/Zeitstempel",
    "tests": "Integrationstest",
-   "state": "Wartet auf Verträge/Zugänge"
+   "state": "Ersetzt im Alltag durch Webrecherche (#076); offizielle APIs weiterhin nur mit Verträgen"
   },
   {
    "nr": 46,
@@ -889,7 +889,7 @@
    "effort": "3 PT",
    "acceptance": "Preisänderung erzeugt Hinweis",
    "tests": "Integrationstest",
-   "state": "UI für Verlauf/Wunschpreis vorhanden"
+   "state": "Manuell über erneute Recherche (#076) mit Preisverlauf; Hintergrunddienst offen"
   },
   {
    "nr": 47,
@@ -1430,6 +1430,45 @@
    "acceptance": "Abnahme durch Auftraggeber",
    "tests": "alle",
    "state": "offen"
+  },
+  {
+   "nr": 75,
+   "title": "Mit ChatGPT anmelden (ChatGPT-Abo)",
+   "phase": 5,
+   "status": "Teilweise getestet",
+   "goal": "KI ohne API-Schlüssel über das ChatGPT-Abo",
+   "description": "Wie Mathe-/Englisch-App: OAuth+PKCE, Loopback-Rückruf, ID-Token-Prüfung, Refresh, Widerruf; Android-Plugin KpChatGpt, Windows chatgpt.js; Responses-API store=false/stream=true; Modellliste; UX laut OpenAI (Continue with ChatGPT, Welcome-Hinweis, Manage usage, Using ChatGPT plan).",
+   "depends": [
+    36
+   ],
+   "resources": "ChatGPT-Konto mit Plus/Pro",
+   "external": "auth.openai.com, api.openai.com",
+   "risks": "Freigabe nur für Open-Source/lokale Apps; Websuche kontoabhängig",
+   "cost": "0 € (Abo des Nutzers)",
+   "effort": "3 PT",
+   "acceptance": "Anmeldung, Modellwahl, Berater-Antwort mit echtem Konto auf Android und Windows",
+   "tests": "Node-Test gegen nachgebauten Autorisierungsserver (4/4); Gerätetest offen",
+   "state": "umgesetzt; Ablauf mit nachgebautem Server getestet"
+  },
+  {
+   "nr": 76,
+   "title": "Automatische Händler-Webrecherche",
+   "phase": 6,
+   "status": "Teilweise getestet",
+   "goal": "Passende Produkte und Preise bei IKEA, XXXLutz & Co. automatisch finden",
+   "description": "KI-Websuche je Händler-Domain, strukturierte Ergebnisse (Module, Geräte, Arbeitsplatte, Leistungen), Belegpflicht (Domain + Suchquelle), offene Positionen statt 0 €, Prüfung durch Nutzer, Preisverlauf.",
+   "depends": [
+    36,
+    44
+   ],
+   "resources": "KI mit Websuche",
+   "external": "Websuche des KI-Anbieters, Händler-Websites (lesend über Suche)",
+   "risks": "Suchqualität, Kombinationsartikel, Seitenänderungen",
+   "cost": "API: Websuche nutzungsabhängig; ChatGPT-Abo: Limits",
+   "effort": "3 PT",
+   "acceptance": "Für 3 Händler vollständige oder nachvollziehbar teilweise Angebote mit Links",
+   "tests": "Unit (Belegpflicht, offene Positionen, Domainbeschränkung); Live-Test offen",
+   "state": "umgesetzt; mit Attrappen getestet"
   }
  ]
 }

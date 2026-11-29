@@ -5,7 +5,7 @@
 ## Blockiert (3)
 
 - [ ] **#005 Google- und Apple-Anmeldung** – Wartet auf Zugangsdaten des Auftraggebers. Abnahme: Login mit beiden Anbietern
-- [ ] **#045 Live-Händleranbindungen** – Wartet auf Verträge/Zugänge. Abnahme: Mind. 1 Händler live mit Quelle/Zeitstempel
+- [ ] **#045 Live-Händleranbindungen** – Ersetzt im Alltag durch Webrecherche (#076); offizielle APIs weiterhin nur mit Verträgen. Abnahme: Mind. 1 Händler live mit Quelle/Zeitstempel
 - [ ] **#072 Windows-Code-Signierung** – Freigabe/Kosten nötig. Abnahme: Signierter Installer
 
 ## Offen (12)
@@ -14,7 +14,7 @@
 - [ ] **#020 Medien-Synchronisierung (Fotos/Videos)** – offen. Abnahme: Foto vom Handy erscheint am PC
 - [ ] **#026 AR-gestützte Raumvermessung** – offen. Abnahme: Raum mit ≤ 2 % Abweichung auf unterstützten Geräten
 - [ ] **#027 Grundriss-/Skizzenimport mit Auswertung** – Upload umgesetzt. Abnahme: Vorschlag aus Plan, Nutzer bestätigt
-- [ ] **#046 Preisüberwachung (Hintergrunddienst)** – UI für Verlauf/Wunschpreis vorhanden. Abnahme: Preisänderung erzeugt Hinweis
+- [ ] **#046 Preisüberwachung (Hintergrunddienst)** – Manuell über erneute Recherche (#076) mit Preisverlauf; Hintergrunddienst offen. Abnahme: Preisänderung erzeugt Hinweis
 - [ ] **#058 AR-Vorschau im Raum** – offen. Abnahme: Vorschau auf kompatiblem Gerät
 - [ ] **#059 Fotorealistische & KI-Visualisierung** – offen. Abnahme: Drei Darstellungsarten getrennt
 - [ ] **#064 Push-Benachrichtigungen** – offen. Abnahme: Push kommt an
@@ -31,7 +31,7 @@
 
 - [ ] **#002 Architekturentscheidung** – ARCHITECTURE.md. Abnahme: ADR dokumentiert, keine doppelte Geschäftslogik
 - [ ] **#007 Sicherheitskonzept** – SECURITY.md. Abnahme: SECURITY.md; Tests 16/17 grün
-- [ ] **#009 Prüfung ChatGPT-Kontoverknüpfung** – ARCHITECTURE.md §KI. Abnahme: Entscheidung dokumentiert
+- [ ] **#009 Prüfung ChatGPT-Kontoverknüpfung** – Bewertung korrigiert, Umsetzung #075. Abnahme: Entscheidung dokumentiert
 - [ ] **#018 Fotos, Video, Qualitätsprüfung** – umgesetzt; Medien-Sync offen (#020). Abnahme: Unscharfe/dunkle Fotos werden gemeldet
 - [ ] **#021 Referenzobjekt-Messung** – umgesetzt. Abnahme: Schätzung gelb, nicht bestellrelevant
 - [ ] **#022 Intelligenter Scan-Assistent** – umgesetzt (ohne Live-Kamera-Overlay). Abnahme: Liste reagiert auf Projektstand
@@ -51,7 +51,7 @@
 - [ ] **#067 Update-Funktion Android/Windows** – umgesetzt. Abnahme: Test 16 grün; Update Alpha n → n+1 auf Gerät
 - [ ] **#071 Benutzerhandbuch & FAQ** – umgesetzt. Abnahme: Alle Pflichtthemen §46 enthalten
 
-## Teilweise getestet (15)
+## Teilweise getestet (17)
 
 - [ ] **#004 Benutzerverwaltung (E-Mail/Passwort)** – Server fertig; UI vorhanden, E2E offen. Abnahme: Server-Tests grün; UI-Ende-zu-Ende auf Gerät
 - [ ] **#006 Projektverwaltung** – umgesetzt. Abnahme: Projekt anlegen/öffnen/löschen/importieren; Schritt wird gemerkt
@@ -68,6 +68,8 @@
 - [ ] **#037 KI-Küchenberater mit Funktionsaufrufen** – umgesetzt. Abnahme: Test 14 grün; Beispielanfragen aus §9 live
 - [ ] **#042 KI-Verbrauch, Limits, Zwischenspeicher** – umgesetzt. Abnahme: Limit greift; Cache vermeidet Doppelaufruf
 - [ ] **#063 Familienmodus** – Server fertig, UI teilweise. Abnahme: Zweites Konto bearbeitet Projekt
+- [ ] **#075 Mit ChatGPT anmelden (ChatGPT-Abo)** – umgesetzt; Ablauf mit nachgebautem Server getestet. Abnahme: Anmeldung, Modellwahl, Berater-Antwort mit echtem Konto auf Android und Windows
+- [ ] **#076 Automatische Händler-Webrecherche** – umgesetzt; mit Attrappen getestet. Abnahme: Für 3 Händler vollständige oder nachvollziehbar teilweise Angebote mit Links
 
 ## Optional (5)
 

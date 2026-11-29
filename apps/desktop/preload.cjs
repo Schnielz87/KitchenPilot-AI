@@ -12,4 +12,13 @@ contextBridge.exposeInMainWorld('kitchenpilotDesktop', {
   saveFile: (name, data) => ipcRenderer.invoke('file:save', String(name), data),
   toggleFullscreen: () => ipcRenderer.send('window:fullscreen'),
   openChatWindow: () => ipcRenderer.send('window:chat'),
+  chatgpt: {
+    status: () => ipcRenderer.invoke('chatgpt:status'),
+    signIn: () => ipcRenderer.invoke('chatgpt:signIn'),
+    cancel: () => ipcRenderer.invoke('chatgpt:cancel'),
+    signOut: () => ipcRenderer.invoke('chatgpt:signOut'),
+    markWelcomeShown: () => ipcRenderer.invoke('chatgpt:welcome'),
+    accessToken: async () => { const r = await ipcRenderer.invoke('chatgpt:token'); if (!r.ok) throw new Error(r.error); return r.token; },
+    onChange: (cb) => { ipcRenderer.removeAllListeners('chatgpt:change'); ipcRenderer.on('chatgpt:change', (_e, st) => cb(st)); },
+  },
 });

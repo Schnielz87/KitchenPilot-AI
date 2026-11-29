@@ -54,15 +54,17 @@ Geometrie, technische Prüfung, Preise und Budget sind **deterministisch und KI-
 ### ADR-05 KI: offizielle SDKs, Werkzeuge nur als Vorschläge
 - Anbieter: Anthropic (`@anthropic-ai/sdk`), OpenAI (`openai`), OpenAI-kompatibel (lokale Modelle, Gemini-Kompatibilitätsendpunkt).
 - Modelle je Aufgabe konfigurierbar (einfach / Planung / Bild). Voreinstellung Anthropic: `claude-haiku-5-5` (einfach), `claude-opus-5-5` (Planung, Bild); OpenAI: `gpt-5-mini` / `gpt-5`.
-- **ChatGPT-Kontoverknüpfung:** Für Drittanwendungen ist keine allgemein freigegebene „Mit ChatGPT anmelden“-Funktion zur API-Nutzung bekannt; ein ChatGPT-Abo enthält keine API-Nutzung. → API-Schlüssel (Betreiber oder Nutzer). App-Login und KI-Zugang sind getrennt. Regelmäßig neu prüfen (Master #009).
+- **Mit ChatGPT anmelden (Korrektur der früheren Bewertung):** OpenAI bietet „Sign in with ChatGPT“ für Open-Source- und lokal laufende Apps an (developers.openai.com/siwc/token-sharing-open-source). Umsetzung wie in der Mathe- und Englisch-App: OAuth 2.0 Authorization Code + PKCE, dynamische Client-Registrierung (`client_id=dynamic_agent_client`, `agent_name_hint`, persistente `ext_agent_host_id`), Rückruf über `http://127.0.0.1:<Port>/auth/callback`, ID-Token-Prüfung (RS256 gegen JWKS, iss/aud/exp/nonce), Scope `chatgpt.tokens.use.direct` Pflicht, Refresh-Token (30 Tage, rotierend). Android: Plugin `KpChatGpt` (Keystore); Windows: `apps/desktop/chatgpt.js` (DPAPI). Inferenz direkt vom Gerät über die Responses-API mit `store: false, stream: true`; Fehlercodes `subscription_sharing_*` werden übersetzt. Im Browser nicht möglich (kein Loopback-Rückruf). **Hinweis Vermarktung:** Der Ablauf ist für Open-Source-/lokale Apps freigegeben; für kostenpflichtige oder gehostete Angebote verlangt OpenAI eine Anmeldung über das Interessenformular.
+- Daneben API-Schlüssel (Betreiber oder Nutzer). App-Login und KI-Zugang sind getrennt.
 - **Schlüssel:** nie im Code/APK/EXE. Wege: (a) Server-Proxy mit Betreiberschlüssel (Umgebungsvariable) oder AES-256-GCM-verschlüsseltem Nutzerschlüssel, (b) Gerät: Android Keystore bzw. Windows DPAPI; im Browser nur für die Sitzung.
 - **Werkzeugschleife:** manuell (anbieterneutral). Jeder Aufruf → Zod-Validierung → lesend: Ergebnis; ändernd: `Proposal` mit Vorschau → Nutzer bestätigt → Undo möglich.
 - Bei Anthropic-Modellen der Opus/Sonnet-Reihe ist das serverseitige Ausweichmodell bei Ablehnungen aktiviert (`fallbacks: "default"`).
 
-### ADR-06 Händler: ehrliche Adapter
-- Kein Händler ist live angebunden. Adapterstatus: `request-only`, `manual`, `product-feed`, `live-api`.
-- Daten nur aus Händlerdateien (Import), geprüften Angebotsdokumenten oder manueller Erfassung – jeweils mit Quelle und Zeitstempel.
-- Kein Scraping, keine Umgehung von Schutzmaßnahmen. Live-Anbindung erst mit Vertrag/offizieller Schnittstelle (Master #045).
+### ADR-06 Händler: automatische Webrecherche mit Belegpflicht
+- Standard-Adapter `web-research` (`packages/core/src/research.ts`): Die KI nutzt die Websuche ihres Anbieters (OpenAI `web_search` mit `allowed_domains`, Anthropic `web_search_20260209` mit `allowed_domains`), beschränkt auf die Domain des Händlers.
+- Übernahme nur bei Link auf die Händler-Domain **und** – sofern der Anbieter Quellen meldet – Link unter den tatsächlich gefundenen Suchergebnissen; sonst verworfen. Fehlende Positionen bleiben offen. Preise „laut Händlerseite, Stand …“ (geschätzt) bis zur Prüfung durch den Nutzer (`confirmOfferPrices`).
+- Kein eigenes Scraping, keine Umgehung von Schutzmaßnahmen; die App ruft Händlerseiten nicht selbst ab.
+- Ergänzend: Dateiimport, Angebotsprüfer, Angebotsanfrage. Offizielle Händler-APIs (`live-api`) erst mit Vertrag (Master #045).
 
 ### ADR-07 Updates & Versionen
 - SemVer: `0.1.<Laufnummer>` (stabil, main) und `0.1.<Laufnummer>-alpha` (develop). Kanäle dev < alpha < beta < stable.

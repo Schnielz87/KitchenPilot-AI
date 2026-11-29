@@ -9,12 +9,13 @@ mit Excel- und PDF-Auswertung. Status: **Alpha (Phase 1–2, große Teile von 3�
 - Drei automatisch geplante Varianten (Preis-Leistung, Stauraum, Design) als interaktiver 2D-Grundriss und 3D-Modell
 - Unabhängige technische Prüfung (Kitchen Fit Check) – kritische Fehler verhindern „bestellbereit“
 - Kosten mit Trennung bestätigt/geschätzt/offen (unbekannt ≠ 0 €), Budget-Optimierer mit Sperren und Pflichtmarken
+- Automatische Händler-Recherche (IKEA, XXXLutz, Höffner, mömax, ROLLER, OBI, Möbel Martin) per KI-Websuche – nur mit belegten Links
 - Angebotsvergleich (Top 3, 100-Punkte-Bewertung), Angebotsprüfer für Fremdangebote, Angebotsanfrage
-- KI-Berater (Anthropic Claude / OpenAI / lokale Modelle) – Änderungen nur als bestätigte Vorschläge, mit Undo
+- KI-Berater – **Mit ChatGPT anmelden** (ChatGPT-Abo, Android/Windows) oder Claude / OpenAI / lokale Modelle – Änderungen nur als bestätigte Vorschläge, mit Undo
 - Excel (17 Blätter mit Formeln), PDF-Dokumentation, Projektarchiv, Sicherungen
 - Konten, Synchronisierung mit Konfliktschutz, QR-Kopplung Smartphone ↔ PC, LiveScan, signierte Updates
 
-**Ehrliche Grenzen:** kein Händler live angebunden (Daten über Import/Angebote), AR-Vermessung noch nicht umgesetzt,
+**Ehrliche Grenzen:** keine offizielle Händler-API (Preise per Webrecherche, vom Nutzer zu prüfen), AR-Vermessung noch nicht umgesetzt,
 Server muss gehostet werden. Details: [KNOWN-ISSUES.md](KNOWN-ISSUES.md).
 
 ## Schnellstart (Entwicklung)

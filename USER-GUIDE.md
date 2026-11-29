@@ -49,18 +49,29 @@ Unter **Einstellungen → Konto & Geräte → Geräte anzeigen** sehen Sie alle 
 ## KI-Verbindung einrichten
 
 ### Welche Möglichkeiten es gibt
-- **Aus:** Alle Funktionen außer KI-Berater, Bild- und Angebotsanalyse sind nutzbar.
+- **Mit ChatGPT anmelden (empfohlen, Android- und Windows-App):** KitchenPilot nutzt Ihr ChatGPT-Abo (z. B. Plus oder Pro). Kein API-Schlüssel, keine zusätzlichen API-Kosten – es gelten die Nutzungslimits Ihres Abos.
+- **Aus:** Alle Funktionen außer KI-Berater, Recherche, Bild- und Angebotsanalyse sind nutzbar.
 - **Über den KitchenPilot-Server (empfohlen):** Der Schlüssel liegt verschlüsselt auf dem Server, nie auf dem Gerät.
 - **Direkt von diesem Gerät:** Ihr eigener API-Schlüssel wird in der Android-App im Android-Keystore bzw. unter Windows mit der Windows-Datenschutz-API gespeichert. Im Browser gilt er nur für die laufende Sitzung.
 
-### Schritt für Schritt
+### Mit ChatGPT anmelden
+1. Öffnen Sie **Einstellungen → KI-Verbindung** und wählen Sie als Anbieter **ChatGPT-Abo (Mit ChatGPT anmelden)**.
+2. Tippen bzw. klicken Sie auf **Continue with ChatGPT**. Ihr Browser öffnet die Anmeldeseite von OpenAI.
+3. Melden Sie sich bei ChatGPT an und erlauben Sie KitchenPilot die Nutzung Ihres ChatGPT-Abos.
+4. Sie kehren automatisch zur App zurück (unter Windows: Browserfenster schließen). Ein Hinweis „You're using your ChatGPT plan“ bestätigt die Verbindung – mit **Got it** schließen.
+5. Wählen Sie ein **Modell** aus der Liste Ihres Kontos.
+6. Ihre Nutzung verwalten Sie jederzeit über **Manage usage**. **Abmelden** trennt die Verbindung.
+
+Im Browser (Web-App) ist diese Anmeldung technisch nicht möglich – nutzen Sie dort einen API-Schlüssel oder den KitchenPilot-Server.
+
+### Mit API-Schlüssel – Schritt für Schritt
 1. Öffnen Sie **Einstellungen → KI-Verbindung**.
-2. Wählen Sie den Anbieter (Anthropic Claude oder OpenAI).
+2. Wählen Sie den Anbieter (Anthropic Claude oder OpenAI, jeweils mit API-Schlüssel).
 3. Fügen Sie Ihren API-Schlüssel ein und klicken Sie auf **Speichern** (bzw. **Auf Server speichern**).
 4. Klicken Sie auf **Verbindung prüfen**.
 5. Legen Sie ein monatliches Ausgabenlimit fest.
 
-Hinweis: Ein ChatGPT- oder Claude-Abonnement enthält keine API-Nutzung. API-Schlüssel erhalten Sie in der Entwicklerkonsole des Anbieters; die Abrechnung erfolgt nach Verbrauch.
+Hinweis: API-Schlüssel erhalten Sie in der Entwicklerkonsole des Anbieters; die Abrechnung erfolgt nach Verbrauch. Für ein ChatGPT-Abo nutzen Sie stattdessen „Mit ChatGPT anmelden“.
 
 ## Küche erfassen
 
@@ -142,12 +153,23 @@ Unter **Technische Prüfung** sehen Sie erfolgreich geprüfte Punkte, Warnungen,
 
 ## Angebote und Kosten
 
+### Preise und Geräte automatisch recherchieren
+1. Planen Sie zuerst eine Variante und richten Sie eine KI-Verbindung ein (z. B. „Mit ChatGPT anmelden“).
+2. Öffnen Sie **Anbieter & Angebote → Automatische Recherche**.
+3. Wählen Sie die Händler (z. B. IKEA, XXXLutz, Höffner, mömax, ROLLER, OBI, Möbel Martin) und klicken Sie auf **Recherche starten**.
+4. KitchenPilot sucht auf der Website jedes Händlers nach passenden Schränken aus einem Küchensystem, Elektrogeräten, Arbeitsplatte, Sockel sowie Lieferung, Montage und Aufmaß. Das dauert je Händler etwa 1–2 Minuten.
+5. Übernommen wird nur, was mit einem Link auf die Händlerseite belegt ist. Nicht gefundene Positionen bleiben „offen“ (nie 0 €). Preise gelten als „laut Händlerseite, Stand …“.
+6. Öffnen Sie die Links, prüfen Sie die Preise und klicken Sie auf **Preise auf Händlerseite geprüft** – erst dann gelten die Positionen als bestätigt.
+7. Die gefundenen Geräte stehen anschließend im Gerätekonfigurator zur Auswahl.
+
+Zum Aktualisieren der Preise starten Sie die Recherche erneut (Startseite: **Preise aktualisieren**). Der Preisverlauf wird je Produkt gespeichert.
+
 ### Angebote vergleichen
 1. Öffnen Sie **Anbieter & Angebote → Die besten Angebote** und klicken Sie auf **Angebote aus vorhandenen Daten zusammenstellen**.
 2. KitchenPilot zeigt bis zu drei belastbare Angebote mit Bewertung (max. 100 Punkte), Datenvollständigkeit und Einstufung (z. B. „Unverbindliche Kostenschätzung“).
 3. Öffnen Sie ein Angebot bis zur einzelnen Position.
 
-Derzeit ist kein Händler live angebunden. Echte Preise erhalten Sie, indem Sie eine Produkt- oder Angebotsdatei importieren oder ein Angebot hochladen.
+Echte Preise erhalten Sie über die automatische Recherche, den Import einer Händlerdatei oder ein hochgeladenes Angebot.
 
 ### Angebot anfragen
 Unter **Angebot anfragen** entsteht eine vollständige Anfrage mit allen Elementen und Leistungen. Kopieren Sie den Text oder öffnen Sie ihn in Ihrem E-Mail-Programm. KitchenPilot versendet niemals selbstständig Anfragen.
@@ -224,8 +246,11 @@ Die Signatur oder Prüfsumme stimmt nicht oder der Download war unvollständig. 
 ### Erfindet die KI Preise oder Maße?
 Nein. Preise stammen aus Händlerdateien, Angeboten oder sind als Richtwert-Schätzung gekennzeichnet. Maße der KI sind immer gelb (geschätzt) und nie bestellrelevant.
 
-### Welche Händler sind angebunden?
-Derzeit keiner live. KitchenPilot berücksichtigt bis zu sieben Anbieter (z. B. IKEA, XXXLutz, Höffner, mömax, ROLLER, OBI, Möbel Martin, regionale Küchenstudios) über Angebotsanfragen, Dateiimporte und geprüfte Angebote.
+### Welche Händler werden durchsucht?
+Bis zu sieben Anbieter, standardmäßig IKEA, XXXLutz, Höffner, mömax, ROLLER, OBI und Möbel Martin. Die Recherche liest deren öffentliche Websites über die Websuche der KI; es gibt keine offizielle Schnittstelle der Händler. Regionale Küchenstudios erreichen Sie über Angebotsanfrage und Angebotsprüfer.
+
+### Kann ich mein ChatGPT-Abo nutzen?
+Ja – in der Android- und Windows-App über **Mit ChatGPT anmelden**. Ob die Websuche für die Recherche mit Ihrem Abo verfügbar ist, entscheidet OpenAI je Konto; ist sie nicht freigegeben, zeigt die App das an.
 
 ### Beeinflussen Provisionen das Ranking?
 Nein. Die Bewertung berücksichtigt ausschließlich Preis, Funktion, Qualität, Wünsche und Service – die Gewichtung können Sie selbst ändern.
@@ -234,7 +259,7 @@ Nein. Die Bewertung berücksichtigt ausschließlich Preis, Funktion, Qualität, 
 Auf Ihrem Gerät. Nur wenn Sie sich anmelden, zusätzlich verschlüsselt übertragen auf dem KitchenPilot-Server. Sie können Ihre Daten jederzeit exportieren und löschen.
 
 ### Was kostet die KI?
-Je nach Anbieter und Modell wenige Cent pro Beratung; Bildanalysen kosten mehr. Ihren Verbrauch sehen Sie unter **Einstellungen → KI-Verbindung**; ein Monatslimit verhindert Überraschungen.
+Mit „Mit ChatGPT anmelden“ entstehen keine zusätzlichen Kosten – es gelten die Limits Ihres ChatGPT-Abos. Mit API-Schlüssel je nach Anbieter und Modell wenige Cent pro Beratung; Bildanalysen und Recherchen kosten mehr. Ihren Verbrauch sehen Sie unter **Einstellungen → KI-Verbindung**; ein Monatslimit verhindert Überraschungen.
 
 ### Kann ich ohne Internet arbeiten?
 Ja. Raumerfassung, Planung, Prüfung, Kosten und Export funktionieren offline. Synchronisierung und KI benötigen eine Verbindung.

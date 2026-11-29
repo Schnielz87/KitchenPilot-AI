@@ -8,13 +8,14 @@
   "phase": "Phase 1–2 (Fundament, plattformübergreifende Basis); Teile von 3–7 umgesetzt",
   "lastCompletedMaster": "#053 Projektarchiv & Backups (erfolgreich getestet)",
   "currentMaster": [
-    "#069 Tests auf realen Endgeräten",
-    "#017 Server-Hosting (Freigabe)"
+    "#075 Mit ChatGPT anmelden (Gerätetest)",
+    "#076 Händler-Webrecherche (Live-Test)",
+    "#069 Gerätetests"
   ],
   "roadmapStatus": {
     "Erfolgreich getestet": 17,
     "Implementiert": 21,
-    "Teilweise getestet": 15,
+    "Teilweise getestet": 17,
     "Blockiert": 3,
     "Offen": 12,
     "Geplant": 1,
@@ -22,12 +23,16 @@
   },
   "tests": {
     "core": {
-      "count": 32,
-      "passed": 32
+      "count": 35,
+      "passed": 35
     },
     "server": {
       "count": 14,
       "passed": 14
+    },
+    "desktopChatGpt": {
+      "count": 4,
+      "passed": 4
     },
     "acceptanceScenarios": "17/17 automatisiert grün (9, 12 zusätzlich Gerätetest offen)"
   },
@@ -51,12 +56,11 @@
     "DEFAULT_SERVER_URL"
   ],
   "nextSteps": [
-    "Ersten CI-Lauf prüfen und Fehler beheben",
+    "ChatGPT-Anmeldung und Recherche mit echtem Konto auf Android/Windows testen",
     "Secrets einrichten",
     "Server hosten",
     "AR-Machbarkeitsprüfung #025",
-    "Medien-Synchronisierung #020",
-    "Gerätetests #069"
+    "Medien-Synchronisierung #020"
   ],
   "lastRelease": "https://github.com/Schnielz87/KitchenPilot-AI/releases/tag/v0.1.4-alpha"
 }

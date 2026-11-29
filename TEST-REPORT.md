@@ -5,8 +5,10 @@ Stand: 2026-11-29 · Umgebung: Linux-Container, Node 22.23, Chromium (Playwright
 ## Automatisierte Tests – Ergebnis
 | Paket | Tests | Ergebnis |
 |---|---|---|
-| `packages/core` (Vitest) | 32 | ✅ alle bestanden |
+| `packages/core` (Vitest) | 35 | ✅ alle bestanden |
 | `server` (Vitest, Fastify inject, SQLite im Speicher) | 14 | ✅ alle bestanden |
+| `apps/desktop` „Mit ChatGPT anmelden“ (node:test gegen nachgebauten OpenAI-Autorisierungsserver: Erfolg, Erneuerung, Abmelden, fehlender Abo-Scope, falsche nonce, Ablehnung) | 4 | ✅ |
+| Android-Java-Plugins inkl. KpChatGpt (Gradle compileReleaseJavaWithJavac) | – | ✅ |
 | Typprüfung core/web/server (tsc) | – | ✅ fehlerfrei |
 | Web-Build (Vite) | – | ✅ |
 | Android-Release-Build lokal (Gradle, unsigniert) | – | ✅ kompiliert (inkl. nativer Plugins) |
@@ -34,6 +36,7 @@ Stand: 2026-11-29 · Umgebung: Linux-Container, Node 22.23, Chromium (Playwright
 | 17 | Kein Fremdzugriff | API | ✅ |
 
 ## Weitere Tests
+- Händler-Recherche: nur Links auf die Händler-Domain und aus echten Suchquellen werden übernommen, erfundene/fremde Links verworfen, fehlende Positionen offen, Nutzerprüfung bestätigt nur belegte Preise ✅
 - Planer-Sweep: 180+ Raumgrößen (2,0–5,6 m × 1,8–5,0 m, mit/ohne Tür) → keine Variante mit kritischem Befund ✅
 - Verbesserungsvorschläge verschlechtern die Prüfung nie ✅; Stauraum/Simulator berechnet ✅
 - Server: Registrierung/Login/Logout, Passwort-Reset (einmalig), TOTP-2FA, Familienmodus-Rollen, Kopplungscode, Fehlversuchsgrenze, KI-Proxy ohne/mit Schlüssel, Cache, DSGVO-Export/Löschung ✅
@@ -44,6 +47,7 @@ Stand: 2026-11-29 · Umgebung: Linux-Container, Node 22.23, Chromium (Playwright
 - 3D-Ansicht: Puppenhaus- und Augenhöhe-Perspektive geprüft (Screenshots) ✅
 
 ## Nicht getestet (ehrlich)
+- „Mit ChatGPT anmelden“ gegen den echten OpenAI-Server und Recherche mit echter Websuche
 - Echte KI-Aufrufe (kein API-Schlüssel in dieser Umgebung) – nur mit Attrappen getestet
 - Android-App auf einem echten Gerät, Windows-Anwendung auf Windows
 - Update-Vorgang Version n → n+1 auf Geräten

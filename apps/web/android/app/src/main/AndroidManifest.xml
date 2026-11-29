@@ -23,6 +23,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Rückkehr nach "Mit ChatGPT anmelden" -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="kitchenpilot" android:host="auth-done" />
+            </intent-filter>
 
         </activity>
 
@@ -38,6 +45,13 @@
         <!-- ARCore optional: App funktioniert auch ohne AR -->
         <meta-data android:name="com.google.ar.core" android:value="optional" />
     </application>
+
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
 
     <!-- Permissions -->
 

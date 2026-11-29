@@ -23,7 +23,7 @@ public class KpSecurePlugin extends Plugin {
     private static final String ALIAS = "kitchenpilot_secrets";
     private static final String PREFS = "kp_secure";
 
-    private SecretKey key() throws Exception {
+    static SecretKey key() throws Exception {
         KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
         ks.load(null);
         if (ks.containsAlias(ALIAS)) return ((KeyStore.SecretKeyEntry) ks.getEntry(ALIAS, null)).getSecretKey();
@@ -35,6 +35,26 @@ public class KpSecurePlugin extends Plugin {
 
     private SharedPreferences prefs() {
         return getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    /** Verschlüsselt speichern/lesen – auch für andere Plugins (z. B. ChatGPT-Anmeldung). */
+    static void putSecret(Context ctx, String k, String value) throws Exception {
+        SharedPreferences sp = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (value == null) { sp.edit().remove(k).apply(); return; }
+        Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+        c.init(Cipher.ENCRYPT_MODE, key());
+        sp.edit().putString(k, Base64.encodeToString(c.getIV(), Base64.NO_WRAP) + ":" + Base64.encodeToString(c.doFinal(value.getBytes(StandardCharsets.UTF_8)), Base64.NO_WRAP)).apply();
+    }
+
+    static String getSecret(Context ctx, String k) {
+        try {
+            String v = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(k, null);
+            if (v == null) return null;
+            String[] parts = v.split(":");
+            Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+            c.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, Base64.decode(parts[0], Base64.NO_WRAP)));
+            return new String(c.doFinal(Base64.decode(parts[1], Base64.NO_WRAP)), StandardCharsets.UTF_8);
+        } catch (Exception e) { return null; }
     }
 
     @PluginMethod

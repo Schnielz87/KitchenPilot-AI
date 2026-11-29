@@ -3,7 +3,7 @@
 > Erzeugt aus `docs/roadmap.json` (`npm run docs:roadmap`). Statuskategorien: Offen, Geplant, In Bearbeitung, Implementiert, Teilweise getestet, Erfolgreich getestet, Abgenommen, Blockiert, Optional.
 > „Abgenommen“ vergibt ausschließlich der Auftraggeber.
 
-**Stand:** Erfolgreich getestet: 17 · Implementiert: 21 · Teilweise getestet: 15 · Blockiert: 3 · Offen: 12 · Geplant: 1 · Optional: 5 (gesamt 74)
+**Stand:** Erfolgreich getestet: 17 · Implementiert: 21 · Teilweise getestet: 17 · Blockiert: 3 · Offen: 12 · Geplant: 1 · Optional: 5 (gesamt 76)
 
 ## Übersicht
 
@@ -83,6 +83,8 @@
 | #072 | Windows-Code-Signierung | 9 Produktionsreife | Blockiert |
 | #073 | Play-Store-Veröffentlichung | 9 Produktionsreife | Optional |
 | #074 | Stabile Version 1.0 | 9 Produktionsreife | Offen |
+| #075 | Mit ChatGPT anmelden (ChatGPT-Abo) | 5 KI-Küchendesigner | Teilweise getestet |
+| #076 | Automatische Händler-Webrecherche | 6 Anbieter und Produkte | Teilweise getestet |
 
 ## Phase 1: Fundament
 
@@ -210,7 +212,7 @@
 
 - **Status:** Implementiert
 - **Zielsetzung:** Rechtssichere KI-Anbindung
-- **Beschreibung:** Ergebnis: keine allgemein für Drittanwendungen freigegebene ChatGPT-Konto-Verknüpfung bekannt; Nutzung über offizielle API-Schlüssel (OpenAI/Anthropic), getrennt vom App-Login.
+- **Beschreibung:** Korrigiert: OpenAI „Sign in with ChatGPT“ für Open-Source-/lokale Apps ist verfügbar und wird genutzt (siehe #075). Zusätzlich API-Schlüssel. Vermarktung: Freigabe über OpenAI-Interessenformular nötig.
 - **Abhängigkeiten:** –
 - **Benötigte Ressourcen:** –
 - **Externe Schnittstellen:** OpenAI
@@ -219,7 +221,7 @@
 - **Geschätzter Aufwand:** 0,5 PT
 - **Abnahmekriterien:** Entscheidung dokumentiert
 - **Testanforderungen:** Review
-- **Aktueller Stand:** ARCHITECTURE.md §KI
+- **Aktueller Stand:** Bewertung korrigiert, Umsetzung #075
 
 ## Phase 2: Plattformübergreifende Basis
 
@@ -724,6 +726,21 @@
 - **Testanforderungen:** API-Test
 - **Aktueller Stand:** umgesetzt
 
+### Master #075: Mit ChatGPT anmelden (ChatGPT-Abo)
+
+- **Status:** Teilweise getestet
+- **Zielsetzung:** KI ohne API-Schlüssel über das ChatGPT-Abo
+- **Beschreibung:** Wie Mathe-/Englisch-App: OAuth+PKCE, Loopback-Rückruf, ID-Token-Prüfung, Refresh, Widerruf; Android-Plugin KpChatGpt, Windows chatgpt.js; Responses-API store=false/stream=true; Modellliste; UX laut OpenAI (Continue with ChatGPT, Welcome-Hinweis, Manage usage, Using ChatGPT plan).
+- **Abhängigkeiten:** #036
+- **Benötigte Ressourcen:** ChatGPT-Konto mit Plus/Pro
+- **Externe Schnittstellen:** auth.openai.com, api.openai.com
+- **Technische Risiken:** Freigabe nur für Open-Source/lokale Apps; Websuche kontoabhängig
+- **Kostenauswirkungen:** 0 € (Abo des Nutzers)
+- **Geschätzter Aufwand:** 3 PT
+- **Abnahmekriterien:** Anmeldung, Modellwahl, Berater-Antwort mit echtem Konto auf Android und Windows
+- **Testanforderungen:** Node-Test gegen nachgebauten Autorisierungsserver (4/4); Gerätetest offen
+- **Aktueller Stand:** umgesetzt; Ablauf mit nachgebautem Server getestet
+
 ## Phase 6: Anbieter und Produkte
 
 ### Master #043: Produktdatenmodell & Import
@@ -769,7 +786,7 @@
 - **Geschätzter Aufwand:** je Händler 2–5 PT
 - **Abnahmekriterien:** Mind. 1 Händler live mit Quelle/Zeitstempel
 - **Testanforderungen:** Integrationstest
-- **Aktueller Stand:** Wartet auf Verträge/Zugänge
+- **Aktueller Stand:** Ersetzt im Alltag durch Webrecherche (#076); offizielle APIs weiterhin nur mit Verträgen
 
 ### Master #046: Preisüberwachung (Hintergrunddienst)
 
@@ -784,7 +801,7 @@
 - **Geschätzter Aufwand:** 3 PT
 - **Abnahmekriterien:** Preisänderung erzeugt Hinweis
 - **Testanforderungen:** Integrationstest
-- **Aktueller Stand:** UI für Verlauf/Wunschpreis vorhanden
+- **Aktueller Stand:** Manuell über erneute Recherche (#076) mit Preisverlauf; Hintergrunddienst offen
 
 ### Master #047: Angebotsvergleich, Top 3, Bewertung
 
@@ -830,6 +847,21 @@
 - **Abnahmekriterien:** Tausch aktualisiert Kosten/Prüfung
 - **Testanforderungen:** manuell
 - **Aktueller Stand:** umgesetzt
+
+### Master #076: Automatische Händler-Webrecherche
+
+- **Status:** Teilweise getestet
+- **Zielsetzung:** Passende Produkte und Preise bei IKEA, XXXLutz & Co. automatisch finden
+- **Beschreibung:** KI-Websuche je Händler-Domain, strukturierte Ergebnisse (Module, Geräte, Arbeitsplatte, Leistungen), Belegpflicht (Domain + Suchquelle), offene Positionen statt 0 €, Prüfung durch Nutzer, Preisverlauf.
+- **Abhängigkeiten:** #036, #044
+- **Benötigte Ressourcen:** KI mit Websuche
+- **Externe Schnittstellen:** Websuche des KI-Anbieters, Händler-Websites (lesend über Suche)
+- **Technische Risiken:** Suchqualität, Kombinationsartikel, Seitenänderungen
+- **Kostenauswirkungen:** API: Websuche nutzungsabhängig; ChatGPT-Abo: Limits
+- **Geschätzter Aufwand:** 3 PT
+- **Abnahmekriterien:** Für 3 Händler vollständige oder nachvollziehbar teilweise Angebote mit Links
+- **Testanforderungen:** Unit (Belegpflicht, offene Positionen, Domainbeschränkung); Live-Test offen
+- **Aktueller Stand:** umgesetzt; mit Attrappen getestet
 
 ## Phase 7: Auswertung
 

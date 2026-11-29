@@ -11,7 +11,11 @@ import OpenAI from 'openai';
 import { sha256 } from '@noble/hashes/sha256';
 import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils';
 
-export type ProviderId = 'openai' | 'anthropic' | 'openai-compatible';
+/**
+ * chatgpt = „Mit ChatGPT anmelden“ (OpenAI „Sign in with ChatGPT“ für Open-Source-/lokale Apps):
+ * nutzt das ChatGPT-Abo des Nutzers über die Responses-API (store=false, stream=true), kein API-Schlüssel.
+ */
+export type ProviderId = 'openai' | 'anthropic' | 'openai-compatible' | 'chatgpt';
 export type TaskKind = 'simple' | 'complex' | 'vision';
 
 export interface ModelPrice { inputPerMTok: number; outputPerMTok: number }
@@ -28,6 +32,8 @@ export interface AiConfig {
   /** Server-seitige Ausweichmodelle bei Ablehnung (Anthropic). */
   anthropicFallbacks?: boolean;
   prices?: Record<string, ModelPrice>;
+  /** Für chatgpt: liefert ein gültiges (ggf. erneuertes) Access-Token aus der Geräte-Anmeldung. */
+  getAccessToken?: () => Promise<string>;
 }
 
 /** Preise in USD je 1 Mio. Tokens. Anthropic laut Preisliste (Stand 2026-11); OpenAI-Werte bitte in den Einstellungen prüfen. */
@@ -43,6 +49,8 @@ export const DEFAULT_MODELS: Record<ProviderId, AiConfig['models']> = {
   anthropic: { simple: 'claude-haiku-5-5', complex: 'claude-opus-5-5', vision: 'claude-opus-5-5' },
   openai: { simple: 'gpt-5-mini', complex: 'gpt-5', vision: 'gpt-5' },
   'openai-compatible': { simple: 'llama3.1', complex: 'llama3.1', vision: 'llava' },
+  // Modelle des ChatGPT-Abos werden nach der Anmeldung über /v1/models geladen und vom Nutzer gewählt.
+  chatgpt: { simple: '', complex: '', vision: '' },
 };
 
 export interface ToolCall { id: string; name: string; args: unknown }
@@ -60,7 +68,11 @@ export interface TurnRequest {
   tools?: ToolSpec[];
   task: TaskKind;
   maxTokens?: number;
+  /** Websuche des Anbieters erlauben (Produkt-/Preisrecherche), optional auf Domains beschränkt. */
+  webSearch?: { allowedDomains?: string[]; maxUses?: number };
 }
+
+export interface WebSource { url: string; title?: string }
 
 export interface TurnResult {
   text: string;
@@ -70,6 +82,10 @@ export interface TurnResult {
   model: string;
   stop: 'end' | 'tool' | 'length' | 'refusal' | 'other';
   raw?: { provider: ProviderId; content: unknown };
+  /** Von der Websuche tatsächlich abgerufene/zitierte Quellen. */
+  sources?: WebSource[];
+  /** Läuft über das ChatGPT-Abo (keine API-Kosten). */
+  viaSubscription?: boolean;
 }
 
 export class AiError extends Error {
@@ -88,6 +104,11 @@ export async function runTurn(cfg: AiConfig, req: TurnRequest): Promise<TurnResu
   if (!model) throw new AiError('Kein Modell konfiguriert.', 'config');
   try {
     if (cfg.provider === 'anthropic') return await anthropicTurn(cfg, model, req);
+    if (cfg.provider === 'chatgpt') {
+      if (!cfg.getAccessToken) throw new AiError('Bitte zuerst mit ChatGPT anmelden.', 'config');
+      return await responsesTurn(cfg, model, req, await cfg.getAccessToken(), true);
+    }
+    if (cfg.provider === 'openai' && !cfg.baseUrl) return await responsesTurn(cfg, model, req, cfg.apiKey ?? '', false);
     return await openaiTurn(cfg, model, req);
   } catch (e) {
     if (e instanceof AiError) throw e;
@@ -95,9 +116,26 @@ export async function runTurn(cfg: AiConfig, req: TurnRequest): Promise<TurnResu
   }
 }
 
+/** Fehlercodes der ChatGPT-Abo-Nutzung (developers.openai.com/siwc, Errors and recovery). */
+export const CHATGPT_USAGE_URL = 'https://chatgpt.com/settings/usage';
+function subscriptionError(code: string | undefined): AiError | null {
+  switch (code) {
+    case 'subscription_sharing_usage_limit_exceeded': return new AiError(`Ihr ChatGPT-Nutzungslimit ist erreicht. Nutzung verwalten: ${CHATGPT_USAGE_URL}`, 'limit');
+    case 'subscription_sharing_usage_unavailable': case 'subscription_sharing_user_unavailable': return new AiError('ChatGPT ist vorübergehend nicht verfügbar. Bitte gleich erneut versuchen.', 'provider');
+    case 'subscription_sharing_user_not_eligible': return new AiError('Ihr ChatGPT-Konto/Abo erlaubt die Nutzung in Apps nicht.', 'auth');
+    case 'subscription_sharing_invalid_user': case 'chatpass_v2_scope_not_authorized': case 'chatpass_v2_invalid_authorization_context': return new AiError('ChatGPT-Anmeldung ungültig – bitte erneut mit ChatGPT anmelden.', 'auth');
+    case 'subscription_sharing_unsupported_capability': return new AiError('Diese Funktion wird mit dem ChatGPT-Abo nicht unterstützt (z. B. Websuche für dieses Konto).', 'provider');
+    case 'subscription_sharing_route_not_supported': return new AiError('Diese Anfrage ist mit dem ChatGPT-Abo nicht erlaubt.', 'provider');
+  }
+  return null;
+}
+
 function mapError(e: unknown): AiError {
   const status = (e as { status?: number }).status;
   const msg = (e as Error).message ?? String(e);
+  const code = (e as { code?: string; error?: { code?: string } }).code ?? (e as { error?: { code?: string } }).error?.code;
+  const sub = subscriptionError(code ?? (/(subscription_sharing_\w+|chatpass_v2_\w+)/.exec(msg)?.[1]));
+  if (sub) return sub;
   if (status === 401 || status === 403) return new AiError('Der KI-Anbieter hat den Schlüssel abgelehnt. Bitte API-Schlüssel prüfen.', 'auth');
   if (status === 429) return new AiError('Anfragelimit des KI-Anbieters erreicht. Bitte später erneut versuchen.', 'rate');
   if (status && status >= 500) return new AiError('Der KI-Anbieter ist vorübergehend nicht erreichbar.', 'provider');
@@ -133,21 +171,37 @@ async function anthropicTurn(cfg: AiConfig, model: string, req: TurnRequest): Pr
       else messages.push({ role: 'user', content: [block] });
     }
   }
-  const tools: Anthropic.Tool[] | undefined = req.tools?.map((t) => ({ name: t.name, description: t.description, input_schema: t.parameters as Anthropic.Tool.InputSchema }));
+  const tools: unknown[] | undefined = req.tools?.map((t) => ({ name: t.name, description: t.description, input_schema: t.parameters as Anthropic.Tool.InputSchema }));
+  const allTools: unknown[] = [...(tools ?? [])];
+  if (req.webSearch) allTools.push({ type: 'web_search_20260209', name: 'web_search', max_uses: req.webSearch.maxUses ?? 8, ...(req.webSearch.allowedDomains?.length ? { allowed_domains: req.webSearch.allowedDomains } : {}) });
   const useFallbacks = cfg.anthropicFallbacks !== false && /^claude-(opus|sonnet|fable)/.test(model);
   const params: Record<string, unknown> = {
-    model, max_tokens: req.maxTokens ?? 16000, system: req.system, messages, ...(tools?.length ? { tools } : {}),
+    model, max_tokens: req.maxTokens ?? 16000, system: req.system, messages, ...(allTools.length ? { tools: allTools } : {}),
     output_config: { effort: req.task === 'simple' ? 'low' : 'medium' },
   };
-  const res = useFallbacks
-    ? await client.beta.messages.create({ ...params, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } as never) as unknown as Anthropic.Message
-    : await client.messages.create(params as never) as unknown as Anthropic.Message;
+  const call = (p: Record<string, unknown>) => (useFallbacks
+    ? client.beta.messages.create({ ...p, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' } as never)
+    : client.messages.create(p as never)) as unknown as Promise<Anthropic.Message>;
+  let res = await call(params);
+  // Lange Websuchen können pausieren (pause_turn) → Antwort zurückgeben, Server setzt fort
+  const content: Anthropic.ContentBlock[] = [...res.content];
+  for (let i = 0; i < 4 && res.stop_reason === ('pause_turn' as never); i++) {
+    res = await call({ ...params, messages: [...messages, { role: 'assistant', content: res.content }] });
+    content.push(...res.content);
+  }
+  res = { ...res, content };
   if (res.stop_reason === 'refusal') throw new AiError('Die Anfrage wurde vom KI-Modell abgelehnt.', 'refusal');
   const text = res.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join('\n');
   const toolCalls = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use').map((b) => ({ id: b.id, name: b.name, args: b.input }));
   const usage = { inputTokens: res.usage.input_tokens + (res.usage.cache_read_input_tokens ?? 0) + (res.usage.cache_creation_input_tokens ?? 0), outputTokens: res.usage.output_tokens };
   const servedModel = res.model ?? model;
+  const sources: WebSource[] = [];
+  for (const b of res.content as unknown as { type: string; content?: unknown; citations?: { url?: string; title?: string }[] }[]) {
+    if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) for (const r of b.content as { url?: string; title?: string }[]) if (r.url) sources.push({ url: r.url, title: r.title });
+    for (const c of b.citations ?? []) if (c.url) sources.push({ url: c.url, title: c.title });
+  }
   return {
+    sources,
     text, toolCalls, usage, model: servedModel, costUsd: costOf(servedModel, usage, cfg.prices ?? DEFAULT_PRICES) ?? costOf(model, usage, cfg.prices ?? DEFAULT_PRICES),
     stop: res.stop_reason === 'tool_use' ? 'tool' : res.stop_reason === 'max_tokens' ? 'length' : res.stop_reason === 'end_turn' ? 'end' : 'other',
     raw: { provider: 'anthropic', content: res.content },
@@ -192,6 +246,80 @@ async function openaiTurn(cfg: AiConfig, model: string, req: TurnRequest): Promi
     text: choice?.message.content ?? '', toolCalls, usage, model, costUsd: costOf(model, usage, cfg.prices ?? DEFAULT_PRICES),
     stop: choice?.finish_reason === 'tool_calls' ? 'tool' : choice?.finish_reason === 'length' ? 'length' : choice?.finish_reason === 'stop' ? 'end' : 'other',
   };
+}
+
+// ------------------------------------------------------------------ OpenAI Responses-API (API-Schlüssel oder ChatGPT-Abo)
+
+async function responsesTurn(cfg: AiConfig, model: string, req: TurnRequest, token: string, subscription: boolean): Promise<TurnResult> {
+  if (!model) throw new AiError(subscription ? 'Bitte in den Einstellungen ein ChatGPT-Modell auswählen.' : 'Kein Modell konfiguriert.', 'config');
+  if (!token) throw new AiError(subscription ? 'Bitte zuerst mit ChatGPT anmelden.' : 'Kein API-Schlüssel hinterlegt.', 'config');
+  const client = new OpenAI({ apiKey: token, baseURL: 'https://api.openai.com/v1', dangerouslyAllowBrowser: !!cfg.browser, maxRetries: subscription ? 0 : 2 });
+  const input: unknown[] = [];
+  for (const m of req.messages) {
+    if (m.role === 'user') {
+      input.push({ role: 'user', content: [
+        ...(m.images ?? []).map((i) => ({ type: 'input_image', image_url: `data:${i.mime};base64,${i.base64}`, detail: 'auto' })),
+        { type: 'input_text', text: m.content || '(leer)' },
+      ] });
+    } else if (m.role === 'assistant') {
+      if (m.content) input.push({ role: 'assistant', content: m.content });
+      for (const t of m.toolCalls ?? []) input.push({ type: 'function_call', call_id: t.id, name: t.name, arguments: JSON.stringify(t.args ?? {}) });
+    } else input.push({ type: 'function_call_output', call_id: m.toolCallId, output: m.content });
+  }
+  const tools: unknown[] = (req.tools ?? []).map((t) => ({ type: 'function', name: t.name, description: t.description, parameters: t.parameters, strict: false }));
+  if (req.webSearch) tools.push({ type: 'web_search', ...(req.webSearch.allowedDomains?.length ? { filters: { allowed_domains: req.webSearch.allowedDomains } } : {}) });
+  const body: Record<string, unknown> = {
+    model, instructions: req.system, input, store: false, stream: true,
+    ...(tools.length ? { tools } : {}),
+    ...(req.webSearch ? { include: ['web_search_call.action.sources'] } : {}),
+    // max_output_tokens ist bei der Abo-Nutzung nicht erlaubt
+    ...(!subscription && req.maxTokens ? { max_output_tokens: req.maxTokens } : {}),
+  };
+  const stream = await client.responses.create(body as never) as unknown as AsyncIterable<{ type: string; response?: Record<string, unknown> }>;
+  let final: Record<string, unknown> | null = null;
+  for await (const ev of stream) {
+    if (ev.type === 'response.completed') final = ev.response ?? null;
+    else if (ev.type === 'response.failed' || ev.type === 'error') {
+      const err = (ev.response?.error ?? ev) as { code?: string; message?: string };
+      throw subscriptionError(err.code) ?? new AiError(`KI-Fehler: ${err.message ?? err.code ?? 'unbekannt'}`, 'provider');
+    } else if (ev.type === 'response.incomplete') final = ev.response ?? null;
+  }
+  if (!final) throw new AiError('Die Antwort wurde unterbrochen. Bitte erneut versuchen.', 'network');
+  const output = (final.output ?? []) as { type: string; content?: { type: string; text?: string; annotations?: { type: string; url?: string; title?: string }[] }[]; call_id?: string; name?: string; arguments?: string; action?: { sources?: { url?: string; title?: string }[] } }[];
+  let text = '';
+  const toolCalls: ToolCall[] = [];
+  const sources: WebSource[] = [];
+  for (const o of output) {
+    if (o.type === 'message') for (const c of o.content ?? []) {
+      if (c.type === 'output_text' && c.text) text += (text ? '\n' : '') + c.text;
+      if (c.type === 'refusal') throw new AiError('Die Anfrage wurde vom KI-Modell abgelehnt.', 'refusal');
+      for (const a of c.annotations ?? []) if (a.type === 'url_citation' && a.url) sources.push({ url: a.url, title: a.title });
+    }
+    if (o.type === 'function_call' && o.name) {
+      let args: unknown = {};
+      try { args = JSON.parse(o.arguments || '{}'); } catch { args = { __invalid: o.arguments }; }
+      toolCalls.push({ id: o.call_id ?? o.name, name: o.name, args });
+    }
+    if (o.type === 'web_search_call') for (const src of o.action?.sources ?? []) if (src.url) sources.push({ url: src.url, title: src.title });
+  }
+  const u = (final.usage ?? {}) as { input_tokens?: number; output_tokens?: number };
+  const usage = { inputTokens: u.input_tokens ?? 0, outputTokens: u.output_tokens ?? 0 };
+  return {
+    text, toolCalls, usage, model: String(final.model ?? model), sources, viaSubscription: subscription,
+    costUsd: subscription ? 0 : costOf(model, usage, cfg.prices ?? DEFAULT_PRICES),
+    stop: toolCalls.length ? 'tool' : final.status === 'incomplete' ? 'length' : 'end',
+  };
+}
+
+/** Modelle, die das angemeldete ChatGPT-Konto nutzen darf (visibility == "list", slug = Modell-ID). */
+export async function listChatGptModels(accessToken: string, fetchFn: typeof fetch = fetch): Promise<{ id: string; name: string }[]> {
+  const r = await fetchFn('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${accessToken}` } });
+  if (!r.ok) throw new AiError(`Modellliste konnte nicht geladen werden (${r.status}).`, r.status === 401 ? 'auth' : 'provider');
+  const j = (await r.json()) as { models?: Record<string, unknown>[]; data?: Record<string, unknown>[] };
+  return (j.models ?? j.data ?? [])
+    .filter((m) => m.visibility === undefined || m.visibility === 'list')
+    .map((m) => ({ id: String(m.slug ?? m.id ?? ''), name: String(m.display_name ?? m.slug ?? m.id ?? '') }))
+    .filter((m) => m.id);
 }
 
 // ------------------------------------------------------------------ Verbrauch & Cache

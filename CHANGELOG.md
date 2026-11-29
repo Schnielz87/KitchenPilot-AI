@@ -17,6 +17,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 - CI/CD: Tests, Builds, signierte Prüfsummen, Alpha-/Stabil-Releases.
 - Dokumentation: Roadmap (74 Masterpunkte), Architektur, Sicherheit, Datenmodell, API, Handbuch, Tests, Kosten, Übergabe.
 
+## [Unveröffentlicht] – Mit ChatGPT anmelden & automatische Händler-Recherche
+### Hinzugefügt
+- „Mit ChatGPT anmelden“ (ChatGPT-Abo statt API-Schlüssel) in Android- und Windows-App – gleicher Ablauf wie Mathe-/Englisch-App (OAuth+PKCE, Loopback, ID-Token-Prüfung, Erneuerung, Widerruf), Modellauswahl, „Manage usage“.
+- KI-Schnittstelle: OpenAI Responses-API (API-Schlüssel und ChatGPT-Abo), Websuche mit Quellen für OpenAI und Anthropic.
+- Automatische Händler-Recherche: KI-Websuche je Händler-Domain (IKEA, XXXLutz, Höffner, mömax, ROLLER, OBI, Möbel Martin) für Schränke, Geräte, Arbeitsplatte, Leistungen; nur belegte Links, offene Positionen statt 0 €, Prüfung durch Nutzer, Preisverlauf.
+### Geändert
+- Frühere Aussage „ChatGPT-Kontoverknüpfung nicht möglich“ korrigiert.
+
 ## [0.1.4-alpha] – 2026-11-29
 Erste veröffentlichte Vorabversion (Alpha): APK (Debug-Signatur), Windows-Installer (unsigniert), Web- und Server-Paket, SHA256SUMS (unsigniert, bis `UPDATE_SIGNING_KEY` gesetzt ist).
 ### Behoben

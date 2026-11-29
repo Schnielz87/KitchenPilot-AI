@@ -7,6 +7,7 @@
 - **Aktuell in Bearbeitung:** #069 Gerätetests, #017 Hosting (wartet auf Freigabe). CI/CD (#008) erfolgreich getestet.
 
 ## Offene Aufgaben (Priorität)
+0. „Mit ChatGPT anmelden“ (#075) und Händler-Recherche (#076) mit echtem ChatGPT-Konto auf Android und Windows testen.
 1. Entwürfe v0.1.2-alpha und v0.1.3-alpha (aus abgebrochenen Läufen) können gelöscht werden.
 2. Auftraggeber: Secrets/Variablen setzen (INSTALLATION.md), Server-Hosting entscheiden.
 3. #025 AR-Machbarkeit (ARCore) auf echten Geräten, danach #026.
@@ -20,7 +21,7 @@ Siehe KNOWN-ISSUES.md.
 Keine Händler-APIs, kein Server-Hosting, keine Signatur-Secrets, keine KI-Schlüssel in der Entwicklungsumgebung (KI nur mit Attrappen getestet).
 
 ## Letzte Testergebnisse
-Kern 32/32, Server 14/14, Typprüfung fehlerfrei, Web-Build ok, Browser-Smoke ohne Konsolenfehler, Android-Release-Build lokal ok (TEST-REPORT.md).
+Kern 35/35, Server 14/14, Desktop-ChatGPT 4/4, Typprüfung fehlerfrei, Web-Build ok, Browser-Smoke ohne Konsolenfehler, Android-Release-Build lokal ok (TEST-REPORT.md).
 
 ## Nächste konkrete Schritte für eine neue Sitzung
 ```bash

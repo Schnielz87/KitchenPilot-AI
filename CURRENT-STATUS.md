@@ -24,12 +24,16 @@ Web-App/PWA läuft fehlerfrei im Browser; Android-Projekt baut lokal; Release v0
 
 \* erfordert gehosteten Server · \*\* erfordert Signatur-Secrets
 
+## Neu
+- **Mit ChatGPT anmelden** (Android/Windows) und **automatische Händler-Recherche** (IKEA, XXXLutz, Höffner, mömax, ROLLER, OBI, Möbel Martin) – umgesetzt und mit Attrappen getestet; Test mit echtem ChatGPT-Konto steht aus.
+
 ## Blockaden (Zugangsdaten/Entscheidungen des Auftraggebers)
 1. Server-Hosting + Domain (#017)
 2. Secrets für Update-Signatur und Android-Keystore (INSTALLATION.md)
 3. KI-API-Schlüssel (Betreiber) oder Entscheidung „nur Nutzerschlüssel“
-4. Händler-Partnerschaften für Live-Preise (#045)
+4. Offizielle Händler-APIs (#045) – im Alltag durch die Webrecherche ersetzt
+6. OpenAI-Freigabe für „Sign in with ChatGPT“, falls KitchenPilot kostenpflichtig vertrieben wird
 5. OAuth (Google/Apple), Windows-Code-Signierung
 
 ## Roadmap-Stand
-Siehe [MASTER-ROADMAP.md](MASTER-ROADMAP.md): 74 Masterpunkte – 17 erfolgreich getestet, 21 implementiert, 15 teilweise getestet, 3 blockiert, 12 offen, 1 geplant, 5 optional.
+Siehe [MASTER-ROADMAP.md](MASTER-ROADMAP.md): 76 Masterpunkte – 17 erfolgreich getestet, 21 implementiert, 17 teilweise getestet, 3 blockiert, 12 offen, 1 geplant, 5 optional.

@@ -1,14 +1,14 @@
 /**
  * Händler-Architektur (§16). Jeder Anbieter hat einen Adapter. Ehrliche Kennzeichnung:
- * Es gibt (Stand dieser Version) KEINE Live-Anbindung an einen Händler. Live-Adapter werden erst
- * aktiviert, wenn eine offizielle API, ein Produktfeed oder eine Partnervereinbarung vorliegt.
- * Bis dahin: Angebotsanfrage, Import einer vom Händler bereitgestellten Datei oder manuelle Erfassung.
+ * Keine offizielle Händler-API ist angebunden. Standard ist die automatische Webrecherche (research.ts):
+ * KI-Websuche beschränkt auf die Händler-Domain, nur belegte Links, Preise „laut Händlerseite, Stand …“.
+ * Ergänzend: Angebotsanfrage, Import von Händlerdateien, manuelle Erfassung.
  */
 import { z } from 'zod';
 import { newId, nowIso } from './ids';
 import type { Product, ProductCategory } from './model';
 
-export type IntegrationKind = 'live-api' | 'product-feed' | 'manual' | 'request-only';
+export type IntegrationKind = 'live-api' | 'product-feed' | 'web-research' | 'manual' | 'request-only';
 
 export interface ProviderInfo {
   id: string;
@@ -23,16 +23,16 @@ export interface ProviderInfo {
   postalCodes?: string[];
 }
 
-const REQUEST_NOTE = 'Keine freigegebene Schnittstelle angebunden – Angebotsanfrage oder Import einer Angebots-/Produktdatei.';
+const REQUEST_NOTE = 'Automatische Webrecherche auf der Händlerseite (KI-Websuche, Preise laut Seite mit Link und Datum); keine offizielle Händler-API. Alternativ: Angebotsanfrage oder Dateiimport.';
 
 export const KNOWN_PROVIDERS: ProviderInfo[] = [
-  { id: 'ikea', name: 'IKEA', website: 'https://www.ikea.com/de/de/', kind: 'chain', integration: 'request-only', integrationNote: REQUEST_NOTE },
-  { id: 'xxxlutz', name: 'XXXLutz', website: 'https://www.xxxlutz.de/', kind: 'chain', integration: 'request-only', integrationNote: REQUEST_NOTE },
-  { id: 'hoeffner', name: 'Höffner', website: 'https://www.hoeffner.de/', kind: 'chain', integration: 'request-only', integrationNote: REQUEST_NOTE },
-  { id: 'moemax', name: 'mömax', website: 'https://www.moemax.de/', kind: 'chain', integration: 'request-only', integrationNote: REQUEST_NOTE },
-  { id: 'roller', name: 'ROLLER', website: 'https://www.roller.de/', kind: 'chain', integration: 'request-only', integrationNote: REQUEST_NOTE },
-  { id: 'obi', name: 'OBI', website: 'https://www.obi.de/', kind: 'diy', integration: 'request-only', integrationNote: REQUEST_NOTE },
-  { id: 'moebelmartin', name: 'Möbel Martin', website: 'https://www.moebel-martin.de/', kind: 'chain', integration: 'request-only', integrationNote: REQUEST_NOTE },
+  { id: 'ikea', name: 'IKEA', website: 'https://www.ikea.com/de/de/', kind: 'chain', integration: 'web-research', integrationNote: REQUEST_NOTE },
+  { id: 'xxxlutz', name: 'XXXLutz', website: 'https://www.xxxlutz.de/', kind: 'chain', integration: 'web-research', integrationNote: REQUEST_NOTE },
+  { id: 'hoeffner', name: 'Höffner', website: 'https://www.hoeffner.de/', kind: 'chain', integration: 'web-research', integrationNote: REQUEST_NOTE },
+  { id: 'moemax', name: 'mömax', website: 'https://www.moemax.de/', kind: 'chain', integration: 'web-research', integrationNote: REQUEST_NOTE },
+  { id: 'roller', name: 'ROLLER', website: 'https://www.roller.de/', kind: 'chain', integration: 'web-research', integrationNote: REQUEST_NOTE },
+  { id: 'obi', name: 'OBI', website: 'https://www.obi.de/', kind: 'diy', integration: 'web-research', integrationNote: REQUEST_NOTE },
+  { id: 'moebelmartin', name: 'Möbel Martin', website: 'https://www.moebel-martin.de/', kind: 'chain', integration: 'web-research', integrationNote: REQUEST_NOTE },
 ];
 
 /** Auswahl der (bis zu) sieben passendsten Anbieter für ein Projekt. Keine Provision fließt ein. */
@@ -45,9 +45,10 @@ export function selectProviders(all: ProviderInfo[], opts: { excluded: string[];
       if (opts.preferred.includes(p.id)) score += 100;
       if (p.integration === 'live-api') score += 30;
       else if (p.integration === 'product-feed') score += 20;
+      else if (p.integration === 'web-research') score += 15;
       else if (p.integration === 'manual') score += 10;
       if (opts.postalCode && p.postalCodes?.some((z) => opts.postalCode!.startsWith(z))) score += 15;
-      if (p.custom) score += 5;
+      if (p.custom) score += 3;
       return { p, score };
     })
     .sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name))

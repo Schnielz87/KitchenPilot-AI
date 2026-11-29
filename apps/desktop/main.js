@@ -14,6 +14,7 @@ import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, normalize, sep } from 'node:path';
+import { createChatGptAuth } from './chatgpt.js';
 import { pathToFileURL } from 'node:url';
 
 const { autoUpdater } = electronUpdater;
@@ -71,6 +72,18 @@ app.on('window-all-closed', () => app.quit());
 // ------------------------------------------------------------------ Geheimnisse (DPAPI)
 const secretsFile = () => join(app.getPath('userData'), 'secrets.json');
 async function readSecrets() { try { return JSON.parse(await readFile(secretsFile(), 'utf8')); } catch { return {}; } }
+async function secretGet(name) {
+  const s = await readSecrets();
+  if (!s[name] || !safeStorage.isEncryptionAvailable()) return null;
+  try { return safeStorage.decryptString(Buffer.from(s[name], 'base64')); } catch { return null; }
+}
+async function secretSet(name, value) {
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('Windows-Verschlüsselung (DPAPI) nicht verfügbar.');
+  const s = await readSecrets();
+  if (value === null) delete s[name]; else s[name] = safeStorage.encryptString(value).toString('base64');
+  await mkdir(app.getPath('userData'), { recursive: true });
+  await writeFile(secretsFile(), JSON.stringify(s), { mode: 0o600 });
+}
 ipcMain.handle('secret:available', () => safeStorage.isEncryptionAvailable());
 ipcMain.handle('secret:get', async (_e, name) => {
   const s = await readSecrets();
@@ -85,6 +98,25 @@ ipcMain.handle('secret:set', async (_e, name, value) => {
   await writeFile(secretsFile(), JSON.stringify(s), { mode: 0o600 });
   return true;
 });
+
+// ------------------------------------------------------------------ Mit ChatGPT anmelden
+const plainFile = () => join(app.getPath('userData'), 'chatgpt.json');
+const plainStore = {
+  get: async (k) => { try { return JSON.parse(await readFile(plainFile(), 'utf8'))[k] ?? null; } catch { return null; } },
+  set: async (k, v) => { let o = {}; try { o = JSON.parse(await readFile(plainFile(), 'utf8')); } catch { /* neu */ } o[k] = v; await mkdir(app.getPath('userData'), { recursive: true }); await writeFile(plainFile(), JSON.stringify(o)); },
+};
+const chatgpt = createChatGptAuth({
+  store: { get: secretGet, set: secretSet }, plain: plainStore,
+  openExternal: (url) => shell.openExternal(url), fetchFn: (u, o) => net.fetch(u, o),
+  onChange: (st) => { for (const w of BrowserWindow.getAllWindows()) w.webContents.send('chatgpt:change', st); },
+});
+app.whenReady().then(() => chatgpt.init());
+ipcMain.handle('chatgpt:status', () => chatgpt.status());
+ipcMain.handle('chatgpt:signIn', async () => { chatgpt.signIn(); return chatgpt.status(); });
+ipcMain.handle('chatgpt:cancel', async () => { await chatgpt.cancel(); return chatgpt.status(); });
+ipcMain.handle('chatgpt:signOut', () => chatgpt.signOut());
+ipcMain.handle('chatgpt:welcome', () => chatgpt.markWelcomeShown());
+ipcMain.handle('chatgpt:token', async () => { try { return { ok: true, token: await chatgpt.accessToken() }; } catch (e) { return { ok: false, error: e.message }; } });
 
 // ------------------------------------------------------------------ Dateien, Fenster
 ipcMain.handle('file:save', async (e, name, data) => {

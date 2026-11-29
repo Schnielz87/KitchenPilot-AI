@@ -1,30 +1,31 @@
 import { useMemo, useState } from 'react';
 import {
   activeVariant, buildEstimateOffer, buildProviderOffer, checkVariant, classifyOffer, comparability, fingerprint, formatEuro, importProducts, KNOWN_PROVIDERS, newId, OFFER_CLASS_LABEL,
-  parseCsv, scoreOffers, selectProviders, summarize, topOffers, type CostLine, type Offer, type Product, type ProviderInfo, type Project,
+  parseCsv, scoreOffers, selectProviders, summarize, topOffers, researchProvider, confirmOfferPrices, type CostLine, type Offer, type Product, type ProviderInfo, type Project,
 } from '@kitchenpilot/core';
 import { StepBar } from '../components/Steps';
 import { Tabs } from '../components/ui';
-import { putMedia, toast, update, useStore } from '../lib/store';
+import { getState, putMedia, toast, update, useStore } from '../lib/store';
 import { aiTurn } from '../lib/ai';
 import { blobToBase64, resizeJpeg } from '../lib/image';
 import { useRoute } from '../router';
 
-type Tab = 'top3' | 'anbieter' | 'produkte' | 'anfrage' | 'pruefen' | 'preise';
+type Tab = 'recherche' | 'top3' | 'anbieter' | 'produkte' | 'anfrage' | 'pruefen' | 'preise';
 
 export function OffersScreen() {
   const p = useStore((s) => s.current)!;
   const route = useRoute();
-  const [tab, setTab] = useState<Tab>((route.params.get('tab') as Tab) || 'top3');
+  const [tab, setTab] = useState<Tab>((route.params.get('tab') as Tab) || 'recherche');
   const v = activeVariant(p);
   const providers = [...KNOWN_PROVIDERS, ...customProviders(p)];
   const selected = selectProviders(providers, { excluded: p.settings.excludedProviders, preferred: p.settings.preferredProviders, postalCode: p.wishes.postalCode });
   return <>
     <div className="topbar"><h1>Anbieter & Angebote</h1></div>
     <StepBar current="offers" />
-    <div className="notice info">KitchenPilot ist herstellerunabhängig. <b>Derzeit ist kein Händler live angebunden</b> – es werden keine Preise erfunden. Angebote entstehen aus Händlerdateien, die Sie importieren, aus geprüften Angebotsdokumenten oder als klar gekennzeichnete Richtwert-Schätzung. Provisionen beeinflussen das Ranking nicht.</div>
+    <div className="notice info">KitchenPilot ist herstellerunabhängig. Produkte und Preise sucht die <b>automatische Recherche</b> direkt auf den Händlerseiten (IKEA, XXXLutz, Höffner …) – mit Link und Datum, ohne erfundene Werte. Zusätzlich: Händlerdateien importieren, Angebote prüfen. Provisionen beeinflussen das Ranking nicht.</div>
     <div className="card">
-      <Tabs value={tab} onChange={setTab} items={[['top3', 'Die besten Angebote'], ['anbieter', `Anbieter (${selected.length})`], ['produkte', `Produkte (${p.products.length})`], ['anfrage', 'Angebot anfragen'], ['pruefen', 'Angebot prüfen'], ['preise', 'Preisüberwachung']]} />
+      <Tabs value={tab} onChange={setTab} items={[['recherche', 'Automatische Recherche'], ['top3', 'Die besten Angebote'], ['anbieter', `Anbieter (${selected.length})`], ['produkte', `Produkte (${p.products.length})`], ['anfrage', 'Angebot anfragen'], ['pruefen', 'Angebot prüfen'], ['preise', 'Preisüberwachung']]} />
+      {tab === 'recherche' && <Research p={p} selected={selected} />}
       {tab === 'top3' && <Top3 p={p} selected={selected} />}
       {tab === 'anbieter' && <Providers p={p} providers={providers} selected={selected} />}
       {tab === 'produkte' && <Products p={p} providers={providers} />}
@@ -253,7 +254,7 @@ function PriceWatch({ p }: { p: Project }) {
   const watched = p.products.filter((x) => x.watched);
   const setP = (id: string, patch: Partial<Product>) => update('Preisüberwachung', (q) => ({ ...q, products: q.products.map((x) => (x.id === id ? { ...x, ...patch } : x)) }));
   return <div>
-    <div className="notice warn">Die automatische Preisaktualisierung benötigt eine freigegebene Händlerschnittstelle bzw. einen eingerichteten Hintergrunddienst auf dem Server (Master #046) – <b>derzeit nicht aktiv</b>. Neue Preise erfassen Sie, indem Sie eine aktuelle Händlerdatei importieren; der Verlauf wird je Produkt gespeichert.</div>
+    <div className="notice info">Preise aktualisieren: Starten Sie die <b>Automatische Recherche</b> erneut – neue Preise werden mit Datum im Verlauf gespeichert, Wunschpreise markiert. Ein Hintergrunddienst, der das regelmäßig selbst tut, ist geplant (Master #046).</div>
     <table><thead><tr><th>Produkt</th><th className="num">Aktuell</th><th className="num">Wunschpreis (€)</th><th>Verlauf</th><th>Überwachen</th></tr></thead><tbody>
       {p.products.map((x) => <tr key={x.id}><td>{x.manufacturer} {x.name}</td><td className="num">{formatEuro(x.price?.grossCents ?? null)}{x.targetPriceCents && x.price && x.price.grossCents <= x.targetPriceCents ? <span className="chip ok">Wunschpreis erreicht</span> : null}</td>
         <td className="num"><input style={{ width: 100 }} defaultValue={x.targetPriceCents ? x.targetPriceCents / 100 : ''} onBlur={(e) => setP(x.id, { targetPriceCents: e.target.value ? Math.round(Number(e.target.value.replace(',', '.')) * 100) : undefined })} /></td>
@@ -261,5 +262,62 @@ function PriceWatch({ p }: { p: Project }) {
         <td><input type="checkbox" checked={!!x.watched} onChange={(e) => setP(x.id, { watched: e.target.checked })} /></td></tr>)}
     </tbody></table>
     <p className="help">{watched.length} Produkt(e) markiert.</p>
+  </div>;
+}
+
+/** Automatische Händler-Recherche per KI-Websuche (je Händler auf dessen Domain beschränkt). */
+function Research({ p, selected }: { p: Project; selected: ProviderInfo[] }) {
+  const v = activeVariant(p);
+  const aiMode = useStore((x) => x.settings.aiMode);
+  const [chosen, setChosen] = useState<string[]>(() => selected.filter((x) => x.integration === 'web-research').map((x) => x.id));
+  const [busy, setBusy] = useState<string | null>(null);
+  const [log, setLog] = useState<{ provider: string; ok: boolean; text: string }[]>([]);
+  if (!v) return <p>Bitte zuerst eine Variante planen.</p>;
+  const researchable = selected.filter((x) => x.integration === 'web-research');
+  const run = async () => {
+    setLog([]);
+    for (const id of chosen) {
+      const pr = researchable.find((x) => x.id === id);
+      if (!pr) continue;
+      setBusy(pr.name);
+      try {
+        const cur = getState().current!;
+        const variant = activeVariant(cur)!;
+        const r = await researchProvider(cur, variant, pr, (req) => aiTurn(req, `research-${pr.id}`));
+        update(`Recherche ${pr.name}`, (q) => ({ ...q,
+          offers: [...q.offers.filter((o) => !(o.providerId === pr.id && o.variantId === variant.id && !o.documentMediaId)), r.offer],
+          // Preisverlauf und Wunschpreis gleicher Produkte (gleicher Link) übernehmen
+          products: [...q.products.filter((x) => !(x.providerId === pr.id && x.dataSource.startsWith('Webrecherche'))), ...r.products.map((np) => {
+            const old = q.products.find((x) => x.providerId === pr.id && x.url && x.url === np.url);
+            return old ? { ...np, priceHistory: [...(old.priceHistory ?? []), ...(np.priceHistory ?? [])], targetPriceCents: old.targetPriceCents, watched: old.watched } : np;
+          })] }));
+        setLog((l) => [...l, { provider: pr.name, ok: true, text: `${r.accepted} Position(en) gefunden, ${r.missing.length} nicht gefunden${r.rejected.length ? `, ${r.rejected.length} ohne belegten Link verworfen` : ''}${r.sourcesChecked ? '' : ' – Hinweis: Suchquellen wurden nicht gemeldet, Links bitte prüfen'}.` }]);
+      } catch (e) {
+        setLog((l) => [...l, { provider: pr.name, ok: false, text: (e as Error).message }]);
+      }
+    }
+    setBusy(null);
+    toast('Recherche abgeschlossen. Ergebnisse unter „Die besten Angebote“.', 'ok');
+  };
+  const researched = p.offers.filter((o) => o.variantId === v.id && o.title.includes('(Webrecherche)'));
+  return <div>
+    <p>KitchenPilot sucht für <b>{v.name}</b> bei jedem gewählten Händler auf dessen Website nach passenden Schränken (aus einem Küchensystem), Elektrogeräten, Arbeitsplatte und Leistungen wie Lieferung und Montage. Übernommen wird nur, was mit einem Link auf die Händlerseite belegt ist; alles andere bleibt „offen“.</p>
+    {aiMode === 'off' && <div className="notice warn">Für die Recherche wird eine KI-Verbindung mit Websuche benötigt (Einstellungen → KI-Verbindung: „Mit ChatGPT anmelden“, Claude oder OpenAI).</div>}
+    <div className="row">{researchable.map((x) => <label key={x.id} className="check"><input type="checkbox" checked={chosen.includes(x.id)} onChange={() => setChosen(chosen.includes(x.id) ? chosen.filter((y) => y !== x.id) : [...chosen, x.id])} />{x.name}</label>)}</div>
+    <div className="row" style={{ marginTop: 10 }}>
+      <button className="btn primary" disabled={!!busy || !chosen.length || aiMode === 'off'} onClick={run}>{busy ? `Recherchiere bei ${busy} …` : `Recherche bei ${chosen.length} Händler(n) starten`}</button>
+      <span className="help">Dauert je Händler etwa 1–2 Minuten. Bei API-Schlüsseln entstehen Kosten für die Websuche; mit dem ChatGPT-Abo gelten dessen Limits.</span>
+    </div>
+    {log.map((l, i) => <div key={i} className={`notice ${l.ok ? 'ok' : 'bad'}`} style={{ marginTop: 8 }}><b>{l.provider}:</b> {l.text}</div>)}
+    {researched.length > 0 && <>
+      <h3 style={{ marginTop: 16 }}>Rechercheergebnisse</h3>
+      {researched.map((o) => { const sum = summarize(o.lines); return <div key={o.id} className="card" style={{ boxShadow: 'none', padding: 12 }}>
+        <div className="row"><b>{o.title}</b><span className="chip">{OFFER_CLASS_LABEL[classifyOffer(o)]}</span><span className="spacer" />
+          <span>{formatEuro(sum.knownCents)}{sum.openCount ? ` + ${sum.openCount} offen` : ''}</span></div>
+        {o.notes && <p className="help" style={{ whiteSpace: 'pre-wrap' }}>{o.notes}</p>}
+        <OfferLines lines={o.lines} />
+        <button className="btn small" style={{ marginTop: 6 }} onClick={() => { if (confirm('Haben Sie die Preise auf der Händlerseite (Links) geprüft? Positionen mit Link und Preis werden dann als bestätigt markiert.')) update('Preise geprüft', (q) => ({ ...q, offers: q.offers.map((x) => (x.id === o.id ? confirmOfferPrices(x) : x)) })); }}>Preise auf Händlerseite geprüft</button>
+      </div>; })}
+    </>}
   </div>;
 }

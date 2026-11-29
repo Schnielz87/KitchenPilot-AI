@@ -22,6 +22,7 @@ export interface DesktopBridge {
   installUpdate(): Promise<{ ok: boolean; message: string }>;
   onUpdateProgress(cb: (pct: number) => void): void;
   saveFile(name: string, data: Uint8Array): Promise<string | null>;
+  chatgpt: ChatGptBridge;
   toggleFullscreen(): void;
   openChatWindow(): void;
 }
@@ -41,6 +42,23 @@ interface DevicePlugin {
   capabilities(): Promise<{ arcore: string; depth: boolean; camera: boolean; sdk: number; model: string }>;
 }
 
+export interface ChatGptStatus { phase: 'signedOut' | 'inProgress' | 'signedIn' | 'error'; error: string; email: string; welcomeShown: boolean }
+export interface ChatGptBridge {
+  status(): Promise<ChatGptStatus>;
+  signIn(): Promise<ChatGptStatus>;
+  cancel(): Promise<ChatGptStatus>;
+  signOut(): Promise<ChatGptStatus>;
+  markWelcomeShown(): Promise<void>;
+  accessToken(): Promise<string>;
+  onChange(cb: (s: ChatGptStatus) => void): void;
+}
+interface ChatGptPlugin {
+  status(): Promise<ChatGptStatus>; signIn(): Promise<ChatGptStatus>; cancel(): Promise<ChatGptStatus>; signOut(): Promise<ChatGptStatus>;
+  markWelcomeShown(): Promise<void>; accessToken(): Promise<{ accessToken: string }>;
+  addListener(e: 'change', cb: (s: ChatGptStatus) => void): Promise<{ remove: () => void }>;
+}
+const KpChatGpt = registerPlugin<ChatGptPlugin>('KpChatGpt');
+
 export const KpSecure = registerPlugin<SecurePlugin>('KpSecure');
 export const KpUpdater = registerPlugin<UpdaterPlugin>('KpUpdater');
 export const KpDevice = registerPlugin<DevicePlugin>('KpDevice');
@@ -56,6 +74,20 @@ export function platform(): PlatformKind {
 }
 
 export const PLATFORM_LABEL: Record<PlatformKind, string> = { android: 'Android-App', windows: 'Windows-Anwendung', web: 'Web-App' };
+
+// ------------------------------------------------------------ Mit ChatGPT anmelden (nur Android/Windows: Loopback-Rückruf nötig)
+
+let chatgptListener: { remove: () => void } | null = null;
+export function chatgptBridge(): ChatGptBridge | null {
+  const p = platform();
+  if (p === 'windows' && desktop?.chatgpt) return desktop.chatgpt;
+  if (p === 'android') return {
+    status: () => KpChatGpt.status(), signIn: () => KpChatGpt.signIn(), cancel: () => KpChatGpt.cancel(), signOut: () => KpChatGpt.signOut(),
+    markWelcomeShown: () => KpChatGpt.markWelcomeShown(), accessToken: async () => (await KpChatGpt.accessToken()).accessToken,
+    onChange: (cb) => { chatgptListener?.remove(); void KpChatGpt.addListener('change', cb).then((l) => { chatgptListener = l; }); },
+  };
+  return null;
+}
 
 // ------------------------------------------------------------ Geheimnisse (API-Schlüssel)
 

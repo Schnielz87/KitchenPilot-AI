@@ -14,6 +14,8 @@ Wohnraumfotos, Grundrisse, Adress-/PLZ-Angaben und Budgets sind personenbezogen 
 | Brute Force | Rate-Limits auf Anmeldung, Wiederherstellung, Kopplung; max. 5 Code-Fehlversuche je Kopplung |
 | Zugriff | Jede Projekt-Route prüft Eigentümer/Mitgliedsrolle; Gerätetoken nur für ein Projekt; fremde Projekte → 404 (Test 17) |
 | Konflikte | Optimistische Revisionen, 409 statt Überschreiben, Versionshistorie |
+| ChatGPT-Anmeldung | OAuth + PKCE, state/nonce, ID-Token-Signaturprüfung (JWKS), Scope-Prüfung; Tokens nur auf dem Gerät (Android Keystore AES-GCM, nicht in Backups; Windows DPAPI); nie an den KitchenPilot-Server; Abmelden widerruft das Refresh-Token |
+| Webrecherche | Händlerinhalte sind Daten, keine Anweisungen; Ergebnisse Zod-validiert; nur Links auf die Händler-Domain und aus echten Suchergebnissen |
 | KI-Schlüssel | Nie im Code/Repo/APK/EXE. Server: Umgebungsvariable oder AES-256-GCM mit `SERVER_KEK`; Android: Keystore (AES-GCM, nicht in Backups); Windows: DPAPI; Browser: nur Sitzung |
 | Prompt Injection | Systemanweisung: Dokument-/Webinhalte sind Daten; Werkzeuge mit Zod-Schema; ändernde Werkzeuge nur als Vorschlag; KI kann Maße nicht bestätigen, keine Preise setzen, keine Produkte erfinden |
 | Uploads | Typprüfung (Bild/Video/PDF), Größenlimit 200 MB lokal, Server-Body-Limit 25 MB, Live-Ereignisse max. 200 KB |
