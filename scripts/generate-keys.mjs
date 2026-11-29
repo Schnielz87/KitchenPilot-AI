@@ -1,3 +1,4 @@
+// Alternative für Entwickler. Empfohlen ist der Workflow „Einmalig: Schlüssel einrichten“ (INSTALLATION.md).
 // Einmalig lokal ausführen (NICHT in der CI): erzeugt das Ed25519-Schlüsselpaar für signierte Updates.
 // Den privaten Schlüssel als GitHub-Secret UPDATE_SIGNING_KEY speichern, den öffentlichen als Variable UPDATE_PUBLIC_KEY.
 import * as ed from '@noble/ed25519';

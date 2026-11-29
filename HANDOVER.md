@@ -9,7 +9,7 @@
 ## Offene Aufgaben (Priorität)
 0. „Mit ChatGPT anmelden“ (#075) und Händler-Recherche (#076) mit echtem ChatGPT-Konto auf Android und Windows testen.
 1. Entwürfe v0.1.2-alpha und v0.1.3-alpha (aus abgebrochenen Läufen) können gelöscht werden.
-2. Auftraggeber: Secrets/Variablen setzen (INSTALLATION.md), Server-Hosting entscheiden.
+2. Auftraggeber: Schlüssel per Workflow „Einmalig: Schlüssel einrichten“ (INSTALLATION.md, 3 Schritte im Browser), Server-Hosting entscheiden.
 3. #025 AR-Machbarkeit (ARCore) auf echten Geräten, danach #026.
 4. #020 Medien-Synchronisierung (Fotos zum Server).
 5. #070 Code-Splitting, #063 Familienmodus-Oberfläche, #046 Preisüberwachung (nach #045).
