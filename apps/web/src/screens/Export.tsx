@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
-import ExcelJS from 'exceljs';
 import { exportArchive, type Project } from '@kitchenpilot/core';
-import { exportPdf, exportXlsx } from '@kitchenpilot/core/export';
+const exportsLib = () => import('@kitchenpilot/core/export');
 import { get, set } from 'idb-keyval';
 import { StepBar } from '../components/Steps';
 import { getMedia, importProject, toast, update, useStore } from '../lib/store';
@@ -23,9 +22,9 @@ export function ExportScreen() {
     <StepBar current="export" />
     <div className="grid">
       <div className="card"><h2>Excel-Auswertung</h2><p>17 Tabellenblätter mit Formeln, Filtern, Budgetampel, Produktlinks und Kennzeichnung geschätzter Kosten.</p>
-        <button className="btn primary" disabled={!!busy} onClick={() => run('Excel-Export', async () => saveBytes(`${fileBase(p)}.xlsx`, await exportXlsx(p), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'))}>{busy === 'Excel-Export' ? 'Erstelle …' : 'XLSX herunterladen'}</button></div>
+        <button className="btn primary" disabled={!!busy} onClick={() => run('Excel-Export', async () => saveBytes(`${fileBase(p)}.xlsx`, await (await exportsLib()).exportXlsx(p), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'))}>{busy === 'Excel-Export' ? 'Erstelle …' : 'XLSX herunterladen'}</button></div>
       <div className="card"><h2>PDF-Dokumentation</h2><p>Deckblatt, Maße, bemaßter Grundriss, Stückliste, Kosten, Prüfbericht und offene Punkte – zur Weitergabe an Küchenstudios.</p>
-        <button className="btn primary" disabled={!!busy} onClick={() => run('PDF-Export', async () => saveBytes(`${fileBase(p)}.pdf`, await exportPdf(p), 'application/pdf'))}>{busy === 'PDF-Export' ? 'Erstelle …' : 'PDF herunterladen'}</button></div>
+        <button className="btn primary" disabled={!!busy} onClick={() => run('PDF-Export', async () => saveBytes(`${fileBase(p)}.pdf`, await (await exportsLib()).exportPdf(p), 'application/pdf'))}>{busy === 'PDF-Export' ? 'Erstelle …' : 'PDF herunterladen'}</button></div>
       <div className="card"><h2>Projektarchiv</h2><p>Vollständige Sicherung aller Planungsdaten – unabhängig von Servern wiederherstellbar.</p>
         <label className="check"><input type="checkbox" checked={withMedia} onChange={(e) => setWithMedia(e.target.checked)} />Fotos und Dokumente einschließen</label>
         <button className="btn" disabled={!!busy} onClick={() => run('Archiv', async () => {
@@ -46,6 +45,7 @@ export function ExportScreen() {
 function ExcelImport({ p }: { p: Project }) {
   const [changes, setChanges] = useState<{ label: string; apply: (q: Project) => Project }[] | null>(null);
   const read = async (f: File) => {
+    const ExcelJS = (await import('exceljs')).default;
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(await f.arrayBuffer());
     const out: { label: string; apply: (q: Project) => Project }[] = [];
