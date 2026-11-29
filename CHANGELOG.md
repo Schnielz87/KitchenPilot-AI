@@ -22,6 +22,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 - „Mit ChatGPT anmelden“ (ChatGPT-Abo statt API-Schlüssel) in Android- und Windows-App – gleicher Ablauf wie Mathe-/Englisch-App (OAuth+PKCE, Loopback, ID-Token-Prüfung, Erneuerung, Widerruf), Modellauswahl, „Manage usage“.
 - KI-Schnittstelle: OpenAI Responses-API (API-Schlüssel und ChatGPT-Abo), Websuche mit Quellen für OpenAI und Anthropic.
 - Automatische Händler-Recherche: KI-Websuche je Händler-Domain (IKEA, XXXLutz, Höffner, mömax, ROLLER, OBI, Möbel Martin) für Schränke, Geräte, Arbeitsplatte, Leistungen; nur belegte Links, offene Positionen statt 0 €, Prüfung durch Nutzer, Preisverlauf.
+### Behoben
+- Nach Neuinstallation waren Raum, Küchenplanung, Kosten und KI-Berater ohne Funktion (kein Projekt vorhanden). Jetzt wird beim ersten Start automatisch „Meine Küche“ angelegt; Navigationsknöpfe öffnen immer ihren Bereich.
+- Startseite zeigte „ChatGPT“ ohne Verbindung. Jetzt: „KI nicht verbunden“ und die Verbindungskarte („Continue with ChatGPT“) direkt auf der Startseite.
+
 ### Geändert
 - KI-Einrichtung stark vereinfacht wie in Mathe-/Englisch-App: eine Karte mit Anbieterwahl, „Continue with ChatGPT“, Anmeldestatus, automatische Modellwahl; Technisches unter „Erweitert“. Einrichtungskarte erscheint auch direkt im KI-Berater und in der Recherche.
 - Frühere Aussage „ChatGPT-Kontoverknüpfung nicht möglich“ korrigiert.

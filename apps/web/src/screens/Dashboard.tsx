@@ -3,18 +3,23 @@ import { go } from '../router';
 import { newProject, useStore } from '../lib/store';
 import { STEPS } from '../components/Steps';
 import { aiAvailableHint } from '../lib/ai';
+import { AiSetupCard } from '../components/AiSetup';
 import { PLATFORM_LABEL, platform } from '../lib/platform';
 
 export function Dashboard() {
   const p = useStore((s) => s.current);
   const sync = useStore((s) => (s.current ? s.sync[s.current.id] : undefined));
   const projects = useStore((s) => s.projects);
+  const ready = useStore((s) => s.settings.aiMode !== 'off' && !!s.settings.aiModels.complex);
   const d = p ? dashboard(p) : null;
   const resume = p ? STEPS.find(([k]) => k === p.steps.current) : undefined;
   const syncLabel = !sync || sync.state === 'local' ? 'nur auf diesem Gerät' : { synced: 'vollständig', pending: 'Änderungen ausstehend', conflict: 'Konflikt gesichert', error: 'Fehler', offline: 'offline' }[sync.state];
 
   return <>
-    <div className="topbar"><h1>{p ? p.name : 'Willkommen bei KitchenPilot AI'}</h1><span className="chip">{PLATFORM_LABEL[platform()]}</span><span className="chip">{aiAvailableHint()}</span></div>
+    <div className="topbar"><h1>{p ? p.name : 'KitchenPilot AI'}</h1><span className="chip">{PLATFORM_LABEL[platform()]}</span><span className={`chip ${ready ? 'ok' : 'warn'}`}>{aiAvailableHint()}</span></div>
+    {!ready && <div style={{ marginBottom: 16 }}>
+      <AiSetupCard compact />
+    </div>}
     {p?.demo && <div className="demo-banner">Dieses Projekt enthält ausdrücklich gekennzeichnete DEMODATEN.</div>}
     <div className="grid" style={{ marginBottom: 16 }}>
       <button className="btn accent" style={{ minHeight: 64 }} onClick={async () => { if (!p) await newProject('Meine Küche'); go('/raum?tab=fotos'); }}>📷 Meine Küche erfassen</button>

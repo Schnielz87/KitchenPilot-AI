@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { go, useRoute } from './router';
-import { getState, redo, toast, undo, useStore } from './lib/store';
+import { getState, newProject, openProject, redo, toast, undo, useStore } from './lib/store';
 import { APP_VERSION, desktop, platform } from './lib/platform';
 import { checkForUpdate } from './lib/update';
 import { useAutoSync, useLiveSync } from './lib/live';
@@ -71,6 +71,21 @@ export function App() {
     void checkForUpdate().then((s) => { if (s.available && s.latest) toast(`Update verfügbar: Version ${s.latest.version} – unter Einstellungen → Updates.`, 'info'); });
   }, [ready]);
 
+  // Erster Start: automatisch ein Projekt anlegen, damit alle Bereiche sofort funktionieren
+  useEffect(() => {
+    if (ready && !getState().current && !getState().projects.length) void newProject('Meine Küche');
+  }, [ready]);
+
+  /** Bereich öffnen – fehlt ein Projekt, wird es angelegt bzw. das zuletzt genutzte geöffnet (nie tote Knöpfe). */
+  const open = async (path: string) => {
+    const n = NAV.find((x) => x.path === path);
+    if (n?.needsProject && !getState().current) {
+      const last = getState().projects[0];
+      if (last) await openProject(last.id); else await newProject('Meine Küche');
+    }
+    go(path);
+  };
+
   if (!ready) return <div className="empty">KitchenPilot AI wird geladen …</div>;
 
   const screen = (() => {
@@ -82,7 +97,7 @@ export function App() {
       case '/hilfe': return <HelpScreen />;
       case '/passwort': return <PasswordReset token={route.params.get('token') ?? ''} />;
     }
-    if (!current) return <Projects hint="Bitte zuerst ein Projekt anlegen oder öffnen." />;
+    if (!current) return <div className="empty">Projekt wird vorbereitet …</div>;
     switch (route.path) {
       case '/raum': return <RoomScreen />;
       case '/wuensche': return <WishesScreen />;
@@ -101,7 +116,7 @@ export function App() {
       <div className="logo"><img src="./icon.svg" alt="" />KitchenPilot AI</div>
       {NAV.map((n) => <div key={n.path}>
         {n.section && <div className="nav-section">{n.section}</div>}
-        <button className={`nav-item ${route.path === n.path ? 'active' : ''}`} disabled={n.needsProject && !current} style={n.needsProject && !current ? { opacity: 0.45 } : undefined} onClick={() => go(n.path)}>
+        <button className={`nav-item ${route.path === n.path ? 'active' : ''}`} onClick={() => open(n.path)}>
           <span className="ico" aria-hidden>{n.ico}</span>{n.label}
         </button>
       </div>)}
@@ -111,7 +126,7 @@ export function App() {
     </nav>
     <main className="main">{screen}</main>
     <nav className="mobile-nav" aria-label="Navigation">
-      {MOBILE.map((p) => { const n = NAV.find((x) => x.path === p)!; return <button key={p} className={route.path === p ? 'active' : ''} onClick={() => go(p)} disabled={n.needsProject && !current}><span className="ico" aria-hidden>{n.ico}</span>{n.label.split(' ')[0]}</button>; })}
+      {MOBILE.map((p) => { const n = NAV.find((x) => x.path === p)!; return <button key={p} className={route.path === p ? 'active' : ''} onClick={() => open(p)}><span className="ico" aria-hidden>{n.ico}</span>{n.label.split(' ')[0]}</button>; })}
       <button className={!MOBILE.includes(route.path) ? 'active' : ''} onClick={() => go('/projekte')}><span className="ico">☰</span>Mehr</button>
     </nav>
     {t && <div className={`toast ${t.kind}`} role="status">{t.text}</div>}
