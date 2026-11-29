@@ -1,0 +1,47 @@
+# Einmalig: Signaturschlüssel erzeugen und als GitHub-Secrets speichern.
+# Start: Actions → "Einmalig: Schlüssel einrichten" → Run workflow.
+# Voraussetzung: Secret SETUP_TOKEN (fein granulares Token mit Secrets + Variables: Read and write für dieses Repo).
+# Werte werden nie ausgegeben. Bereits vorhandene Schlüssel werden NIE überschrieben (sonst wären Updates unmöglich).
+name: "Einmalig: Schlüssel einrichten"
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Token prüfen
+        env: { GH_TOKEN: '${{ secrets.SETUP_TOKEN }}' }
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::error::Secret SETUP_TOKEN fehlt – siehe Anleitung Schritt 1 und 2."; exit 1; fi
+          gh secret list -R "$GITHUB_REPOSITORY" > existing.txt || { echo "::error::SETUP_TOKEN hat keine Berechtigung 'Secrets: Read and write' für dieses Repository."; exit 1; }
+          if grep -q "^ANDROID_KEYSTORE_BASE64" existing.txt || grep -q "^UPDATE_SIGNING_KEY" existing.txt; then
+            echo "::error::Die Schlüssel sind bereits eingerichtet. Sie werden zum Schutz bestehender Installationen nicht überschrieben."; exit 1; fi
+      - name: Android-Signaturschlüssel erzeugen und speichern
+        env: { GH_TOKEN: '${{ secrets.SETUP_TOKEN }}' }
+        run: |
+          P=$(openssl rand -hex 24); echo "::add-mask::$P"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/kp.jks" -storetype PKCS12 -alias kitchenpilot -keyalg RSA -keysize 4096 -validity 36500 \
+            -storepass "$P" -keypass "$P" -dname "CN=KitchenPilot AI, O=KitchenPilot AI, C=DE" >/dev/null 2>&1
+          base64 -w0 "$RUNNER_TEMP/kp.jks" | gh secret set ANDROID_KEYSTORE_BASE64 -R "$GITHUB_REPOSITORY"
+          printf '%s' "$P" | gh secret set ANDROID_KEYSTORE_PASSWORD -R "$GITHUB_REPOSITORY"
+          printf '%s' "$P" | gh secret set ANDROID_KEY_PASSWORD -R "$GITHUB_REPOSITORY"
+          printf '%s' "kitchenpilot" | gh secret set ANDROID_KEY_ALIAS -R "$GITHUB_REPOSITORY"
+          rm -f "$RUNNER_TEMP/kp.jks"
+      - name: Update-Signaturschlüssel (Ed25519) erzeugen und speichern
+        env: { GH_TOKEN: '${{ secrets.SETUP_TOKEN }}' }
+        run: |
+          openssl genpkey -algorithm ed25519 -out "$RUNNER_TEMP/u.pem" 2>/dev/null
+          PRIV=$(openssl pkey -in "$RUNNER_TEMP/u.pem" -outform DER | tail -c 32 | od -An -tx1 | tr -d ' \n'); echo "::add-mask::$PRIV"
+          PUB=$(openssl pkey -in "$RUNNER_TEMP/u.pem" -pubout -outform DER | tail -c 32 | od -An -tx1 | tr -d ' \n')
+          printf '%s' "$PRIV" | gh secret set UPDATE_SIGNING_KEY -R "$GITHUB_REPOSITORY"
+          gh variable set UPDATE_PUBLIC_KEY -R "$GITHUB_REPOSITORY" --body "$PUB" || { echo "::error::SETUP_TOKEN braucht zusätzlich 'Variables: Read and write'."; exit 1; }
+          rm -f "$RUNNER_TEMP/u.pem"
+          echo "Öffentlicher Update-Schlüssel: $PUB"
+      - name: Neue App-Version mit den Schlüsseln bauen
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh workflow run release.yml -R "$GITHUB_REPOSITORY" --ref develop
+      - name: Fertig
+        run: echo "Schlüssel eingerichtet. Die neue Version erscheint in etwa 15 Minuten unter Releases."
