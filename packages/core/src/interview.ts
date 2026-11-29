@@ -15,7 +15,7 @@ export type Phase = 'raum' | 'bedarf' | 'gestaltung';
 export const PHASE_LABEL: Record<Phase, string> = { raum: 'Ihr Raum heute', bedarf: 'Ihr Bedarf', gestaltung: 'Ihre neue Küche' };
 
 export interface Option { value: string; label: string; hint?: string; swatch?: string }
-export interface Field { key: string; label: string; kind: 'wall' | 'cm' | 'yesno'; hint?: string; min?: number; max?: number; optional?: boolean }
+export interface Field { key: string; label: string; kind: 'wall' | 'cm' | 'yesno' | 'select'; hint?: string; min?: number; max?: number; optional?: boolean; options?: Option[] }
 
 export type Answer = number | string | string[] | Record<string, unknown> | null;
 
@@ -29,7 +29,8 @@ export interface Question {
   min?: number;
   max?: number;
   options?: Option[];
-  fields?: Field[];
+  /** Felder eines Formulars – fest oder abhängig vom Projekt (z. B. je gewähltem Gerät). */
+  fields?: Field[] | ((p: Project) => Field[]);
   /** Antwort „gibt es nicht / weiß ich nicht“ (Antwort = null). */
   noneLabel?: string;
   /** Wand, die in der Skizze hervorgehoben wird. */
@@ -50,6 +51,16 @@ const W = (p: Project, wishes: Partial<Wishes>): Project => ({ ...p, wishes: { .
 const isRect = (p: Project) => p.room.walls.length === 4 && p.room.walls.every((w) => Math.abs(w.turnDeg - 90) < 1);
 const hasAppl = (p: Project, c: ApplianceCategory) => (p.wishes.appliances.length ? p.wishes.appliances : DEFAULT_APPL).includes(c);
 const DEFAULT_APPL: ApplianceCategory[] = ['sink', 'dishwasher', 'cooktop', 'oven', 'fridge', 'hood'];
+const BRANDS = ['Miele', 'Siemens', 'Bosch', 'Neff', 'AEG', 'Samsung', 'LG', 'Bauknecht', 'Beko', 'Gorenje', 'Liebherr'];
+const SINK_BRANDS = ['Blanco', 'Franke', 'Grohe', 'Hansgrohe', 'Schock'];
+const APPLIANCE_LABEL: Record<ApplianceCategory, string> = { oven: 'Backofen', cooktop: 'Kochfeld', fridge: 'Kühlschrank', freezer: 'Gefrierschrank', dishwasher: 'Geschirrspüler', hood: 'Dunstabzug', microwave: 'Mikrowelle', sink: 'Spüle', tap: 'Armatur', coffee: 'Kaffeevollautomat', steamer: 'Dampfgarer' };
+/** Gerätekategorien, für die Markenwünsche abgefragt werden (Elektrogeräte; bei „each“ auch Spüle/Armatur). */
+const brandCats = (p: Project): ApplianceCategory[] => {
+  const apps = p.wishes.appliances.length ? p.wishes.appliances : DEFAULT_APPL;
+  const electric = apps.filter((c) => c !== 'sink' && c !== 'tap');
+  return p.wishes.brandMode === 'each' && apps.includes('sink') ? [...electric, 'sink', 'tap'] : electric;
+};
+const strengthOf = (p: Project): 'must' | 'prefer' => p.wishes.brandWishes[0]?.strength ?? 'prefer';
 
 function setWall(p: Project, id: string, v: unknown): Project {
   return { ...p, room: { ...p.room, walls: p.room.walls.map((w) => (w.id === id ? { ...w, lengthMm: cm(v) } : w)) } };
@@ -215,6 +226,35 @@ export const QUESTIONS: Question[] = [
       const apps = (p.wishes.appliances.length ? p.wishes.appliances : DEFAULT_APPL).filter((x) => x !== 'hood');
       return W(p, { hoodType: a as Wishes['hoodType'], appliances: a === 'none' ? apps : [...apps, 'hood'] });
     },
+  },
+  {
+    id: 'needs.brandMode', phase: 'bedarf', kind: 'choice', title: 'Haben Sie Markenwünsche für die Geräte?',
+    help: 'Zum Beispiel einen Backofen von Miele oder einen Kühlschrank von Liebherr.',
+    options: [{ value: 'any', label: 'Egal – keine Vorliebe', hint: 'KitchenPilot wählt nach Preis-Leistung' }, { value: 'all', label: 'Eine Marke für alle Geräte' }, { value: 'each', label: 'Für einzelne Geräte festlegen' }],
+    value: (p) => p.wishes.brandMode,
+    apply: (p, a) => W(p, { brandMode: a as Wishes['brandMode'], ...(a === 'any' ? { brandWishes: [] } : {}) }),
+  },
+  {
+    id: 'needs.brandAll', phase: 'bedarf', kind: 'choice', title: 'Welche Marke wünschen Sie?',
+    relevant: (p) => p.wishes.brandMode === 'all',
+    options: BRANDS.map((b) => ({ value: b, label: b })),
+    value: (p) => p.wishes.brandWishes[0]?.brand,
+    apply: (p, a) => W(p, { brandWishes: brandCats(p).map((c) => ({ category: c, brand: String(a), strength: strengthOf(p) })) }),
+  },
+  {
+    id: 'needs.brandEach', phase: 'bedarf', kind: 'form', title: 'Welche Marke für welches Gerät?',
+    help: 'Nur ausfüllen, wo Sie eine Vorliebe haben – sonst „egal“ lassen.',
+    relevant: (p) => p.wishes.brandMode === 'each',
+    fields: (p) => brandCats(p).map((c) => ({ key: c, label: APPLIANCE_LABEL[c], kind: 'select' as const, optional: true, options: [{ value: '', label: 'egal' }, ...(c === 'sink' || c === 'tap' ? SINK_BRANDS : BRANDS).map((b) => ({ value: b, label: b }))] })),
+    value: (p) => Object.fromEntries(p.wishes.brandWishes.map((b) => [b.category, b.brand])),
+    apply: (p, a) => W(p, { brandWishes: Object.entries((a ?? {}) as Record<string, unknown>).filter(([, b]) => typeof b === 'string' && b).map(([c, b]) => ({ category: c as ApplianceCategory, brand: String(b), strength: strengthOf(p) })) }),
+  },
+  {
+    id: 'needs.brandStrength', phase: 'bedarf', kind: 'choice', title: 'Wie wichtig ist Ihnen die Marke?',
+    relevant: (p) => (p.wishes.brandMode === 'all' || p.wishes.brandMode === 'each') && p.wishes.brandWishes.length > 0,
+    options: [{ value: 'must', label: 'Unbedingt', hint: 'nur diese Marke – wird nie automatisch ausgetauscht' }, { value: 'prefer', label: 'Wäre schön', hint: 'andere Marken sind möglich, wenn es günstiger ist' }],
+    value: (p) => p.wishes.brandWishes[0]?.strength,
+    apply: (p, a) => W(p, { brandWishes: p.wishes.brandWishes.map((b) => ({ ...b, strength: a === 'must' ? 'must' : 'prefer' })) }),
   },
   {
     id: 'needs.layout', phase: 'bedarf', kind: 'choice', title: 'Haben Sie einen Wunsch für die Küchenform?',

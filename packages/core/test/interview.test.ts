@@ -7,7 +7,7 @@ const ANSWERS: Record<string, Answer> = {
   'room.window': { wall: 'w3', offset: 120, width: 120, sill: 100 },
   'room.water': { wall: 'w1', offset: 150 }, 'room.stove': { wall: 'w1', offset: 280 }, 'room.radiator': null, 'room.reuse': [],
   'needs.household': '3', 'needs.bodyHeight': 178, 'needs.cooking': 'high', 'needs.appliances': ['sink', 'dishwasher', 'cooktop', 'oven', 'fridge', 'hood'],
-  'needs.highOven': 'yes', 'needs.cooktop': 'induction', 'needs.hood': 'downdraft', 'needs.layout': '', 'needs.budget': 12000,
+  'needs.highOven': 'yes', 'needs.cooktop': 'induction', 'needs.hood': 'downdraft', 'needs.brandMode': 'each', 'needs.brandEach': { oven: 'Miele' }, 'needs.brandStrength': 'must', 'needs.layout': '', 'needs.budget': 12000,
   'design.style': 'modern', 'design.color': 'Anthrazit', 'design.finish': 'matt', 'design.handles': 'handleless', 'design.opening': 'push',
   'design.drawers': 'many', 'design.wall': 'shelves', 'design.worktop': 'Holz Eiche',
 };
@@ -66,5 +66,24 @@ describe('Planungsassistent', () => {
     const ids: string[] = [];
     for (let q = nextQuestion(p); q; q = nextQuestion(p)) { ids.push(q.id); p = answer(p, q.id, ANSWERS[q.id] ?? null); }
     expect(ids).not.toContain('needs.highOven');
+  });
+});
+
+describe('Markenwünsche im Assistenten', () => {
+  it('egal → keine Markenwünsche; einzelne Geräte → nur gewählte; Wichtigkeit gilt für alle', () => {
+    let p = createProject('Test');
+    p = answer(p, 'needs.appliances', ['sink', 'oven', 'fridge', 'dishwasher', 'cooktop']);
+    p = answer(p, 'needs.brandMode', 'any');
+    expect(p.wishes.brandWishes).toEqual([]);
+    expect(nextQuestion(p)?.id).not.toBe('needs.brandAll');
+    p = answer(p, 'needs.brandMode', 'each');
+    p = answer(p, 'needs.brandEach', { oven: 'Miele', fridge: 'Liebherr', dishwasher: '', sink: '' });
+    expect(p.wishes.brandWishes.map((b) => `${b.category}:${b.brand}`)).toEqual(['oven:Miele', 'fridge:Liebherr']);
+    p = answer(p, 'needs.brandStrength', 'must');
+    expect(p.wishes.brandWishes.every((b) => b.strength === 'must')).toBe(true);
+    p = answer(p, 'needs.brandMode', 'all');
+    p = answer(p, 'needs.brandAll', 'Bosch');
+    expect(p.wishes.brandWishes.map((b) => b.category).sort()).toEqual(['cooktop', 'dishwasher', 'fridge', 'oven']);
+    expect(p.wishes.brandWishes.every((b) => b.brand === 'Bosch' && b.strength === 'must')).toBe(true);
   });
 });

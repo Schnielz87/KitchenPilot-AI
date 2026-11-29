@@ -58,9 +58,10 @@ export function AssistantScreen() {
 function QuestionCard({ p, q, onSubmit, onSkip, onBack, canBack, counter }: { p: Project; q: Question; onSubmit: (a: Answer) => void; onSkip: () => void; onBack: () => void; canBack: boolean; counter: string }) {
   const initial = q.value?.(p);
   const [val, setVal] = useState<Answer | undefined>(initial);
-  const [form, setForm] = useState<Record<string, unknown>>(() => (initial && typeof initial === 'object' && !Array.isArray(initial) ? { ...(initial as Record<string, unknown>) } : q.kind === 'form' ? { inward: true } : {}));
+  const [form, setForm] = useState<Record<string, unknown>>(() => (initial && typeof initial === 'object' && !Array.isArray(initial) ? { ...(initial as Record<string, unknown>) } : q.kind === 'form' && q.id === 'room.door' ? { inward: true } : {}));
   const showSketch = q.phase === 'raum' && q.id !== 'room.shape' && q.id !== 'room.reuse';
-  const formOk = q.kind === 'form' && !!q.fields?.every((f) => f.optional || f.kind === 'yesno' || (form[f.key] !== undefined && form[f.key] !== ''));
+  const fields = typeof q.fields === 'function' ? q.fields(p) : q.fields ?? [];
+  const formOk = q.kind === 'form' && fields.every((f) => f.optional || f.kind === 'yesno' || (form[f.key] !== undefined && form[f.key] !== ''));
   const numOk = (q.kind === 'cm' || q.kind === 'number') && val !== undefined && val !== null && val !== '' && Number(val) >= (q.min ?? 0) && Number(val) <= (q.max ?? 1e9);
 
   return <div className="card question">
@@ -89,8 +90,10 @@ function QuestionCard({ p, q, onSubmit, onSkip, onBack, canBack, counter }: { p:
     </div>}
 
     {q.kind === 'form' && <div className="stack" style={{ marginTop: 8 }}>
-      {q.fields!.map((f) => <div key={f.key} className="field">
-        <label>{f.label}{f.optional ? ' (falls bekannt)' : ''}</label>
+      {fields.map((f) => <div key={f.key} className="field">
+        <label>{f.label}{f.optional && f.kind !== 'select' ? ' (falls bekannt)' : ''}</label>
+        {f.kind === 'select' && <select value={String(form[f.key] ?? '')} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} aria-label={f.label} className="big-select">
+          {f.options!.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>}
         {f.kind === 'wall' && <div className="wall-pick">{WALLS.map((w) => <button key={w.value} className={`option compact ${form.wall === w.value ? 'selected' : ''}`} onClick={() => setForm({ ...form, wall: w.value })}><b>Wand {w.label}</b><small>{w.hint}</small></button>)}</div>}
         {f.kind === 'cm' && <div className="q-input small"><input inputMode="numeric" value={form[f.key] === undefined ? '' : String(form[f.key])} onChange={(e) => setForm({ ...form, [f.key]: e.target.value.replace(/[^\d,.]/g, '').replace(',', '.') })} aria-label={f.label} /><span className="unit">cm</span></div>}
         {f.kind === 'yesno' && <div className="row">{[true, false].map((b) => <button key={String(b)} className={`option compact ${form[f.key] === b ? 'selected' : ''}`} onClick={() => setForm({ ...form, [f.key]: b })}><b>{b ? 'Ja' : 'Nein'}</b></button>)}</div>}
@@ -153,6 +156,7 @@ function AnswersOverview({ p, onPick, onClose }: { p: Project; onPick: (id: stri
     if (v === undefined) return p.interview?.done.includes(q.id) ? 'übersprungen' : 'offen';
     if (v === null) return q.noneLabel ?? '–';
     if (Array.isArray(v)) return v.map((x) => q.options?.find((o) => o.value === x)?.label ?? x).join(', ') || 'keine';
+    if (typeof v === 'object' && q.id === 'needs.brandEach') return Object.entries(v as Record<string, unknown>).filter(([, b]) => b).map(([c, b]) => `${c}: ${b}`).join(', ') || 'egal';
     if (typeof v === 'object') { const f = v as Record<string, unknown>; return [f.wall ? `Wand ${WALLS.find((w) => w.value === f.wall)?.label}` : '', f.offset !== undefined ? `${f.offset} cm von rechts` : '', f.width ? `${f.width} cm breit` : ''].filter(Boolean).join(', ') || 'erfasst'; }
     return q.options?.find((o) => o.value === v)?.label ?? `${v}${q.unit ? ` ${q.unit}` : ''}`;
   };

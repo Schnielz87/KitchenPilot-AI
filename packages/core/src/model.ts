@@ -200,6 +200,7 @@ export interface BrandWish {
 export interface Wishes {
   /** Antworten aus dem Planungsassistenten (Gestaltung/Ausstattung). Alle optional. */
   highOven?: boolean;
+  brandMode?: 'any' | 'all' | 'each';
   cooktopType?: 'induction' | 'ceramic' | 'gas';
   hoodType?: 'wall' | 'downdraft' | 'none';
   drawerPreference?: 'many' | 'mixed' | 'doors';

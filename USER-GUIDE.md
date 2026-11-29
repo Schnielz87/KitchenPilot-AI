@@ -16,7 +16,8 @@ KitchenPilot AI hilft Ihnen, Ihre neue Küche ohne Fachkenntnisse zu planen: Sie
 ### So funktioniert der Assistent
 Beim Öffnen der App startet der **Planungsassistent**. Er stellt Ihnen – wie ein Küchenberater im Gespräch – eine Frage nach der anderen:
 1. **Ihr Raum heute:** Raumform, Länge der Küchenwand (Wand A), Raumtiefe, Raumhöhe, Tür, Fenster, Wasser- und Herdanschluss, Heizkörper, Geräte zum Weiterverwenden.
-2. **Ihr Bedarf:** Personen im Haushalt, Körpergröße, wie oft Sie kochen, gewünschte Geräte, Backofen auf Augenhöhe, Kochfeld, Dunstabzug, Küchenform, Budget.
+2. **Ihr Bedarf:** Personen im Haushalt, Körpergröße, wie oft Sie kochen, gewünschte Geräte, Backofen auf Augenhöhe, Kochfeld, Dunstabzug, Markenwünsche, Küchenform, Budget.
+   - **Markenwünsche:** „Egal – keine Vorliebe“, „Eine Marke für alle Geräte“ oder „Für einzelne Geräte festlegen“ (z. B. Backofen Miele, Kühlschrank Liebherr, Rest egal). Anschließend wählen Sie, ob die Marke **unbedingt** sein muss (wird nie automatisch ausgetauscht) oder nur **schön wäre**.
 3. **Ihre neue Küche:** Stil, Frontfarbe, matt oder glänzend, Griffe, Öffnungsart (Soft-Close, Antippen, Klappen), Schubladen oder Türen, Hängeschränke oder Regale, Arbeitsplatte.
 
 Danach plant KitchenPilot automatisch drei **Küchenvorschauen** mit 3D-Ansicht, Grundriss und grober Kostenschätzung.

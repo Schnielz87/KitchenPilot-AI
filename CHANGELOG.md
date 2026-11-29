@@ -19,6 +19,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 
 ## [Unveröffentlicht] – Mit ChatGPT anmelden & automatische Händler-Recherche
 ### Hinzugefügt
+- Planungsassistent: Markenwünsche – „egal“, eine Marke für alle Geräte oder je Gerät einzeln, jeweils „unbedingt“ oder „wäre schön“.
 - **Planungsassistent** als neue Startseite: eine Frage pro Bildschirm wie im Beratungsgespräch (Raum → Bedarf → Gestaltung inkl. Farbe, Griffe, Öffnungsart, Schubladen, Hängeschränke, Arbeitsplatte), Raumskizze mit Messecke, Eingaben in cm, Zurück/Überspringen/Ändern, automatische Küchenvorschau. Navigation vereinfacht (Assistent, Küche, Angebote, KI-Berater, Mehr).
 - „Mit ChatGPT anmelden“ (ChatGPT-Abo statt API-Schlüssel) in Android- und Windows-App – gleicher Ablauf wie Mathe-/Englisch-App (OAuth+PKCE, Loopback, ID-Token-Prüfung, Erneuerung, Widerruf), Modellauswahl, „Manage usage“.
 - KI-Schnittstelle: OpenAI Responses-API (API-Schlüssel und ChatGPT-Abo), Websuche mit Quellen für OpenAI und Anthropic.
