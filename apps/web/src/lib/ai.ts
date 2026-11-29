@@ -44,7 +44,7 @@ export async function aiTurn(req: TurnRequest, purpose = 'chat', cache = false):
 export function aiAvailableHint(): string {
   const s = getState().settings;
   if (s.aiMode === 'off') return 'KI aus';
-  if (s.aiProvider === 'chatgpt') return 'Using ChatGPT plan';
+  if (s.aiProvider === 'chatgpt') return 'ChatGPT';
   if (s.aiMode === 'server') return getState().auth.token ? 'KI über Server' : 'KI über Server (nicht angemeldet)';
   return `KI direkt (${s.aiProvider}, ${secretStore().secure ? 'Schlüssel geschützt' : 'Schlüssel nur für diese Sitzung'})`;
 }

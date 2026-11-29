@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { newId, runAdvisorTurn, type NeutralMessage, type Proposal } from '@kitchenpilot/core';
 import { aiAvailableHint, aiTurn } from '../lib/ai';
 import { toast, update, useStore, getState } from '../lib/store';
-import { go } from '../router';
+import { AiSetupCard } from '../components/AiSetup';
 import { desktop } from '../lib/platform';
 
 const EXAMPLES = [
@@ -14,7 +14,7 @@ const EXAMPLES = [
 
 export function AdvisorScreen() {
   const p = useStore((s) => s.current)!;
-  const aiMode = useStore((s) => s.settings.aiMode);
+  const aiReady = useStore((s) => s.settings.aiMode !== 'off' && !!s.settings.aiModels.complex);
   const [history, setHistory] = useState<NeutralMessage[]>(() => p.chat.filter((m) => m.role === 'user' || m.role === 'assistant').map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content })));
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -51,7 +51,7 @@ export function AdvisorScreen() {
 
   return <>
     <div className="topbar"><h1>KI-Küchenberater</h1><span className="chip">{aiAvailableHint()}</span>{desktop && <button className="btn small" onClick={() => desktop?.openChatWindow()}>In eigenem Fenster</button>}</div>
-    {aiMode === 'off' && <div className="notice warn">Die KI ist ausgeschaltet. <button className="btn small" onClick={() => go('/einstellungen')}>KI-Verbindung einrichten</button> – alle anderen Funktionen funktionieren auch ohne KI.</div>}
+    {!aiReady && <div style={{ marginBottom: 16 }}><AiSetupCard compact /></div>}
     <div className="grid-2 wide-left">
       <div className="card">
         <div className="chat" aria-live="polite">

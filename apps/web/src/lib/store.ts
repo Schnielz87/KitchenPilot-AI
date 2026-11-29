@@ -24,8 +24,8 @@ export interface AppSettings {
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'system', serverUrl: '', aiMode: 'off', aiProvider: 'anthropic', aiBaseUrl: '',
-  aiModels: { simple: 'claude-haiku-5-5', complex: 'claude-opus-5-5', vision: 'claude-opus-5-5' },
+  theme: 'system', serverUrl: '', aiMode: 'device', aiProvider: 'chatgpt', aiBaseUrl: '',
+  aiModels: { simple: '', complex: '', vision: '' },
   aiMonthlyLimitUsd: 5, updateChannel: 'alpha', autoUpdateCheck: true, voiceHints: false,
 };
 

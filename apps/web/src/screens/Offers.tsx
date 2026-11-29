@@ -4,6 +4,7 @@ import {
   parseCsv, scoreOffers, selectProviders, summarize, topOffers, researchProvider, confirmOfferPrices, type CostLine, type Offer, type Product, type ProviderInfo, type Project,
 } from '@kitchenpilot/core';
 import { StepBar } from '../components/Steps';
+import { AiSetupCard } from '../components/AiSetup';
 import { Tabs } from '../components/ui';
 import { getState, putMedia, toast, update, useStore } from '../lib/store';
 import { aiTurn } from '../lib/ai';
@@ -268,7 +269,7 @@ function PriceWatch({ p }: { p: Project }) {
 /** Automatische Händler-Recherche per KI-Websuche (je Händler auf dessen Domain beschränkt). */
 function Research({ p, selected }: { p: Project; selected: ProviderInfo[] }) {
   const v = activeVariant(p);
-  const aiMode = useStore((x) => x.settings.aiMode);
+  const aiReady = useStore((x) => x.settings.aiMode !== 'off' && !!x.settings.aiModels.complex);
   const [chosen, setChosen] = useState<string[]>(() => selected.filter((x) => x.integration === 'web-research').map((x) => x.id));
   const [busy, setBusy] = useState<string | null>(null);
   const [log, setLog] = useState<{ provider: string; ok: boolean; text: string }[]>([]);
@@ -302,10 +303,10 @@ function Research({ p, selected }: { p: Project; selected: ProviderInfo[] }) {
   const researched = p.offers.filter((o) => o.variantId === v.id && o.title.includes('(Webrecherche)'));
   return <div>
     <p>KitchenPilot sucht für <b>{v.name}</b> bei jedem gewählten Händler auf dessen Website nach passenden Schränken (aus einem Küchensystem), Elektrogeräten, Arbeitsplatte und Leistungen wie Lieferung und Montage. Übernommen wird nur, was mit einem Link auf die Händlerseite belegt ist; alles andere bleibt „offen“.</p>
-    {aiMode === 'off' && <div className="notice warn">Für die Recherche wird eine KI-Verbindung mit Websuche benötigt (Einstellungen → KI-Verbindung: „Mit ChatGPT anmelden“, Claude oder OpenAI).</div>}
+    {!aiReady && <div style={{ margin: '12px 0' }}><AiSetupCard compact /></div>}
     <div className="row">{researchable.map((x) => <label key={x.id} className="check"><input type="checkbox" checked={chosen.includes(x.id)} onChange={() => setChosen(chosen.includes(x.id) ? chosen.filter((y) => y !== x.id) : [...chosen, x.id])} />{x.name}</label>)}</div>
     <div className="row" style={{ marginTop: 10 }}>
-      <button className="btn primary" disabled={!!busy || !chosen.length || aiMode === 'off'} onClick={run}>{busy ? `Recherchiere bei ${busy} …` : `Recherche bei ${chosen.length} Händler(n) starten`}</button>
+      <button className="btn primary" disabled={!!busy || !chosen.length || !aiReady} onClick={run}>{busy ? `Recherchiere bei ${busy} …` : `Recherche bei ${chosen.length} Händler(n) starten`}</button>
       <span className="help">Dauert je Händler etwa 1–2 Minuten. Bei API-Schlüsseln entstehen Kosten für die Websuche; mit dem ChatGPT-Abo gelten dessen Limits.</span>
     </div>
     {log.map((l, i) => <div key={i} className={`notice ${l.ok ? 'ok' : 'bad'}`} style={{ marginTop: 8 }}><b>{l.provider}:</b> {l.text}</div>)}

@@ -55,21 +55,19 @@ Unter **Einstellungen → Konto & Geräte → Geräte anzeigen** sehen Sie alle 
 - **Direkt von diesem Gerät:** Ihr eigener API-Schlüssel wird in der Android-App im Android-Keystore bzw. unter Windows mit der Windows-Datenschutz-API gespeichert. Im Browser gilt er nur für die laufende Sitzung.
 
 ### Mit ChatGPT anmelden
-1. Öffnen Sie **Einstellungen → KI-Verbindung** und wählen Sie als Anbieter **ChatGPT-Abo (Mit ChatGPT anmelden)**.
-2. Tippen bzw. klicken Sie auf **Continue with ChatGPT**. Ihr Browser öffnet die Anmeldeseite von OpenAI.
-3. Melden Sie sich bei ChatGPT an und erlauben Sie KitchenPilot die Nutzung Ihres ChatGPT-Abos.
-4. Sie kehren automatisch zur App zurück (unter Windows: Browserfenster schließen). Ein Hinweis „You're using your ChatGPT plan“ bestätigt die Verbindung – mit **Got it** schließen.
-5. Wählen Sie ein **Modell** aus der Liste Ihres Kontos.
-6. Ihre Nutzung verwalten Sie jederzeit über **Manage usage**. **Abmelden** trennt die Verbindung.
+1. Öffnen Sie **Einstellungen → KI-Verbindung**. **ChatGPT** ist bereits ausgewählt.
+2. Tippen bzw. klicken Sie auf **Continue with ChatGPT**. Der Browser öffnet die Anmeldeseite von OpenAI.
+3. Melden Sie sich an und bestätigen Sie den Zugriff.
+4. Sie kehren zur App zurück. Dort steht **„✔ Angemeldet als …“**, das Modell wird automatisch gewählt und **„✔ Bereit“** erscheint.
 
-Im Browser (Web-App) ist diese Anmeldung technisch nicht möglich – nutzen Sie dort einen API-Schlüssel oder den KitchenPilot-Server.
+Fertig. Mit **Abmelden** trennen Sie die Verbindung, **Nutzung in ChatGPT** zeigt Ihr Kontingent. Im Browser (Web-App) ist diese Anmeldung nicht möglich – dort Claude oder OpenAI mit Schlüssel wählen.
 
-### Mit API-Schlüssel – Schritt für Schritt
-1. Öffnen Sie **Einstellungen → KI-Verbindung**.
-2. Wählen Sie den Anbieter (Anthropic Claude oder OpenAI, jeweils mit API-Schlüssel).
-3. Fügen Sie Ihren API-Schlüssel ein und klicken Sie auf **Speichern** (bzw. **Auf Server speichern**).
-4. Klicken Sie auf **Verbindung prüfen**.
-5. Legen Sie ein monatliches Ausgabenlimit fest.
+### Mit API-Schlüssel
+1. Wählen Sie unter **Einstellungen → KI-Verbindung** **Claude (Anthropic)** oder **OpenAI API**.
+2. Über **Schlüssel besorgen** gelangen Sie zur Seite des Anbieters. Fügen Sie den Schlüssel ein und klicken Sie auf **Speichern**.
+3. Das Modell wird automatisch gewählt; bei **„✔ Bereit“** ist alles eingerichtet.
+
+Server-Nutzung, Ausgabenlimit, lokale Modelle und Verbindungsprüfung finden Sie unter **Erweitert**.
 
 Hinweis: API-Schlüssel erhalten Sie in der Entwicklerkonsole des Anbieters; die Abrechnung erfolgt nach Verbrauch. Für ein ChatGPT-Abo nutzen Sie stattdessen „Mit ChatGPT anmelden“.
 

@@ -351,3 +351,20 @@ export async function testConnection(cfg: AiConfig): Promise<{ ok: boolean; mess
     return { ok: false, message: (e as Error).message };
   }
 }
+
+/** Modellliste für API-Schlüssel-Anbieter (für die einfache Modellauswahl in der Einrichtung). */
+export async function listModels(provider: ProviderId, apiKey: string, fetchFn: typeof fetch = fetch): Promise<{ id: string; name: string }[]> {
+  if (provider === 'anthropic') {
+    const r = await fetchFn('https://api.anthropic.com/v1/models?limit=50', { headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' } });
+    if (!r.ok) throw new AiError(r.status === 401 ? 'Schlüssel ungültig.' : `Modellliste nicht verfügbar (${r.status}).`, r.status === 401 ? 'auth' : 'provider');
+    const j = (await r.json()) as { data?: { id: string; display_name?: string }[] };
+    return (j.data ?? []).map((m) => ({ id: m.id, name: m.display_name ?? m.id }));
+  }
+  if (provider === 'openai') {
+    const r = await fetchFn('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${apiKey}` } });
+    if (!r.ok) throw new AiError(r.status === 401 ? 'Schlüssel ungültig.' : `Modellliste nicht verfügbar (${r.status}).`, r.status === 401 ? 'auth' : 'provider');
+    const j = (await r.json()) as { data?: { id: string }[] };
+    return (j.data ?? []).map((m) => m.id).filter((id) => /^(gpt|o\d)/.test(id) && !/audio|realtime|tts|transcribe|image|search|embedding/.test(id)).sort().reverse().map((id) => ({ id, name: id }));
+  }
+  return [];
+}

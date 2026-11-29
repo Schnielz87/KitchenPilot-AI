@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { CHATGPT_USAGE_URL, DEFAULT_MODELS, listChatGptModels, monthlySpend, testConnection, type ProviderId, type UsageEntry } from '@kitchenpilot/core';
+import { DEFAULT_MODELS, monthlySpend, type UsageEntry } from '@kitchenpilot/core';
 import { Tabs } from '../components/ui';
 import { QrCode } from '../components/Qr';
 import { api, login, logout, register } from '../lib/api';
-import { deviceConfig, keyName, usageLog } from '../lib/ai';
-import { APP_VERSION, chatgptBridge, platform, PLATFORM_LABEL, secretStore, type ChatGptStatus } from '../lib/platform';
+import { aiTurn, usageLog } from '../lib/ai';
+import { AiSetupCard } from '../components/AiSetup';
+import { APP_VERSION, platform, PLATFORM_LABEL } from '../lib/platform';
 import { checkForUpdate, installAndroid, installWindows, type UpdateStatus } from '../lib/update';
 import { setSettings, toast, useStore, getState } from '../lib/store';
 import { clear } from 'idb-keyval';
@@ -12,11 +13,11 @@ import { clear } from 'idb-keyval';
 type Tab = 'konto' | 'ki' | 'updates' | 'darstellung' | 'datenschutz';
 
 export function SettingsScreen() {
-  const [tab, setTab] = useState<Tab>('konto');
+  const [tab, setTab] = useState<Tab>('ki');
   return <>
     <div className="topbar"><h1>Einstellungen</h1></div>
     <div className="card">
-      <Tabs value={tab} onChange={setTab} items={[['konto', 'Konto & Geräte'], ['ki', 'KI-Verbindung'], ['updates', 'Updates'], ['darstellung', 'Darstellung'], ['datenschutz', 'Datenschutz & Daten']]} />
+      <Tabs value={tab} onChange={setTab} items={[['ki', 'KI-Verbindung'], ['konto', 'Konto & Geräte'], ['updates', 'Updates'], ['darstellung', 'Darstellung'], ['datenschutz', 'Datenschutz & Daten']]} />
       {tab === 'konto' && <Account />}
       {tab === 'ki' && <AiSettings />}
       {tab === 'updates' && <Updates />}
@@ -70,97 +71,42 @@ function Account() {
   </div>;
 }
 
-function ChatGptPanel() {
-  const s = useStore((x) => x.settings);
-  const b = chatgptBridge();
-  const [st, setSt] = useState<ChatGptStatus | null>(null);
-  const [models, setModels] = useState<{ id: string; name: string }[]>([]);
-  const [welcome, setWelcome] = useState(false);
-  useEffect(() => {
-    if (!b) return;
-    void b.status().then(setSt);
-    b.onChange((x) => { setSt(x); if (x.phase === 'signedIn' && !x.welcomeShown) setWelcome(true); });
-  }, []);
-  useEffect(() => { if (st?.phase === 'signedIn' && b) void b.accessToken().then((t) => listChatGptModels(t)).then(setModels).catch((e) => toast(e.message, 'error')); }, [st?.phase, st?.email]);
-  if (!b) return <div className="notice info">„Mit ChatGPT anmelden“ gibt es in der <b>Android-App</b> und der <b>Windows-Anwendung</b> (die Anmeldung braucht einen Rückruf auf dem eigenen Gerät). Im Browser bitte einen API-Schlüssel oder den Server nutzen.</div>;
-  return <div className="card" style={{ boxShadow: 'none' }}>
-    <h3>ChatGPT-Abo</h3>
-    {st?.phase === 'signedIn' ? <>
-      <p>✔ Angemeldet als <b>{st.email}</b> · <span className="chip ok">Using ChatGPT plan</span></p>
-      <div className="field"><label>Modell</label>
-        <select value={s.aiModels.complex} onChange={(e) => setSettings({ aiModels: { simple: e.target.value, complex: e.target.value, vision: e.target.value } })}>
-          <option value="">– bitte wählen –</option>{models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>
-        <small>Liste der Modelle, die Ihr ChatGPT-Konto nutzen darf.</small></div>
-      <div className="row"><a className="btn small" href={CHATGPT_USAGE_URL} target="_blank" rel="noopener noreferrer">Manage usage</a>
-        <button className="btn small" onClick={async () => setSt(await b.signOut())}>Abmelden</button></div>
-    </> : st?.phase === 'inProgress' ? <>
-      <p>Anmeldung läuft im Browser … Danach kehren Sie automatisch zur App zurück.</p>
-      <button className="btn" onClick={async () => setSt(await b.cancel())}>Abbrechen</button>
-    </> : <>
-      {st?.error && <div className="notice bad">{st.error}</div>}
-      <button className="btn primary" onClick={async () => setSt(await b.signIn())}>Continue with ChatGPT</button>
-      <p className="help">Mit ChatGPT anmelden: Sie melden sich direkt bei OpenAI an und erlauben KitchenPilot, Ihr ChatGPT-Abo (z. B. Plus oder Pro) zu nutzen. Kein API-Schlüssel nötig; es entstehen keine zusätzlichen API-Kosten, es gelten die Nutzungslimits Ihres Abos. <a href="https://help.openai.com" target="_blank" rel="noopener noreferrer">Learn more</a></p>
-    </>}
-    {welcome && <div className="proposal" role="dialog" aria-modal="true" style={{ marginTop: 10 }}>
-      <b>You're using your ChatGPT plan</b>
-      <p className="help" style={{ margin: '4px 0' }}>KitchenPilot nutzt jetzt Ihr ChatGPT-Abo. Ihre Nutzung sehen und verwalten Sie unter „Manage usage“.</p>
-      <div className="row"><button className="btn small primary" onClick={async () => { await b.markWelcomeShown(); setWelcome(false); }}>Got it</button><a className="btn small" href={CHATGPT_USAGE_URL} target="_blank" rel="noopener noreferrer">Manage usage</a></div>
-    </div>}
+function AiSettings() {
+  return <div>
+    <AiSetupCard />
+    <details className="card" style={{ marginTop: 16 }}><summary><b>Erweitert</b> <small className="muted">– Server, Verbrauch, lokale Modelle (normalerweise nicht nötig)</small></summary>
+      <AiAdvanced />
+    </details>
   </div>;
 }
 
-function AiSettings() {
+function AiAdvanced() {
   const s = useStore((x) => x.settings);
   const auth = useStore((x) => x.auth);
-  const store = secretStore();
   const [key, setKey] = useState('');
-  const [hasKey, setHasKey] = useState(false);
   const [usage, setUsage] = useState<UsageEntry[]>([]);
-  const [serverStatus, setServerStatus] = useState<{ providers: { provider: string; userKey: boolean; serverKey: boolean }[]; monthSpendUsd: number; monthlyLimitUsd: number; keyStorage: boolean } | null>(null);
   const [testing, setTesting] = useState(false);
-  useEffect(() => { void store.get(keyName(s.aiProvider)).then((k) => setHasKey(!!k)); void usageLog().then(setUsage); }, [s.aiProvider]);
+  const [serverStatus, setServerStatus] = useState<{ monthSpendUsd: number; monthlyLimitUsd: number; keyStorage: boolean } | null>(null);
+  useEffect(() => { void usageLog().then(setUsage); }, []);
   useEffect(() => { if (s.aiMode === 'server' && auth.token) void api('GET', '/api/ai/status').then((r) => setServerStatus(r as typeof serverStatus)).catch(() => setServerStatus(null)); }, [s.aiMode, auth.token]);
-  const setProvider = (pr: ProviderId) => setSettings({ aiProvider: pr, aiModels: DEFAULT_MODELS[pr], ...(pr === 'chatgpt' ? { aiMode: 'device' as const } : {}) });
-  return <div className="grid-2">
-    <div>
-      <div className="notice info">Zwei Wege: <b>Mit ChatGPT anmelden</b> (nutzt Ihr ChatGPT-Abo, kein Schlüssel – in der Android- und Windows-App) oder ein <b>API-Schlüssel</b> von Anthropic/OpenAI (Abrechnung nach Verbrauch). Die Anmeldung bei KitchenPilot selbst ist davon getrennt.</div>
-      {s.aiProvider !== 'chatgpt' && <div className="field"><label>KI-Nutzung</label><select value={s.aiMode} onChange={(e) => setSettings({ aiMode: e.target.value as typeof s.aiMode })}>
-        <option value="off">Aus (alle Funktionen außer KI nutzbar)</option><option value="server">Über den KitchenPilot-Server (empfohlen)</option><option value="device">Direkt von diesem Gerät mit eigenem Schlüssel</option></select></div>}
-      <div className="field"><label>Anbieter</label><select value={s.aiProvider} onChange={(e) => setProvider(e.target.value as ProviderId)}>
-        <option value="chatgpt">ChatGPT-Abo (Mit ChatGPT anmelden)</option><option value="anthropic">Anthropic Claude (API-Schlüssel)</option><option value="openai">OpenAI (API-Schlüssel)</option>{s.aiMode === 'device' && <option value="openai-compatible">OpenAI-kompatibel (lokales Modell, Gemini …)</option>}</select></div>
-      {s.aiProvider === 'chatgpt' && <ChatGptPanel />}
-      {s.aiProvider === 'openai-compatible' && <div className="field"><label>Basis-URL</label><input value={s.aiBaseUrl} onChange={(e) => setSettings({ aiBaseUrl: e.target.value })} placeholder="http://localhost:11434/v1" /></div>}
-      {s.aiProvider !== 'chatgpt' && <div className="inline-fields">{(['simple', 'complex', 'vision'] as const).map((k) => <div key={k} className="field"><label>Modell {k === 'simple' ? 'einfache Aufgaben' : k === 'complex' ? 'Planung/Beratung' : 'Bildanalyse'}</label><input value={s.aiModels[k]} onChange={(e) => setSettings({ aiModels: { ...s.aiModels, [k]: e.target.value } })} /></div>)}</div>}
-      {s.aiProvider !== 'chatgpt' && <div className="field"><label>Monatliches Ausgabenlimit (USD, 0 = ohne)</label><input type="number" min={0} step={1} value={s.aiMonthlyLimitUsd} onChange={(e) => setSettings({ aiMonthlyLimitUsd: Number(e.target.value) })} /></div>}
-    </div>
-    <div>
-      <h3>{s.aiProvider === 'chatgpt' ? 'Zugang' : 'API-Schlüssel'}</h3>
-      {s.aiProvider === 'chatgpt' && chatgptBridge() && <p className="help">Bei „Mit ChatGPT anmelden“ ist kein Schlüssel nötig. Die Zugangsdaten liegen verschlüsselt auf diesem Gerät ({store.label}).</p>}
-      {s.aiMode === 'device' && s.aiProvider !== 'chatgpt' && <>
-        <p className="help">Gespeichert in: <b>{store.label}</b>.{!store.secure && ' Im Browser gibt es keinen sicheren Speicher – der Schlüssel wird nur für diese Sitzung gehalten. Empfehlung: KI über den Server nutzen.'}</p>
-        <p>{hasKey ? <span className="chip ok">Schlüssel hinterlegt</span> : <span className="chip">kein Schlüssel</span>}</p>
-        <div className="row"><input type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Schlüssel einfügen" style={{ maxWidth: 300 }} />
-          <button className="btn" disabled={key.length < 10} onClick={async () => { await store.set(keyName(s.aiProvider), key.trim()); setKey(''); setHasKey(true); toast('Schlüssel gespeichert.', 'ok'); }}>Speichern</button>
-          {hasKey && <button className="btn danger" onClick={async () => { await store.set(keyName(s.aiProvider), null); setHasKey(false); }}>Löschen</button>}</div>
-      </>}
-      {s.aiMode === 'server' && s.aiProvider !== 'chatgpt' && (!auth.token ? <p>Bitte zuerst anmelden.</p> : <>
-        {serverStatus && <table><tbody>{serverStatus.providers.map((x) => <tr key={x.provider}><td>{x.provider}</td><td>{x.userKey ? <span className="chip ok">eigener Schlüssel</span> : x.serverKey ? <span className="chip info">Schlüssel des Betreibers</span> : <span className="chip">kein Schlüssel</span>}</td></tr>)}</tbody></table>}
-        {serverStatus && <p>Verbrauch diesen Monat: <b>{serverStatus.monthSpendUsd.toFixed(2)} USD</b>{serverStatus.monthlyLimitUsd ? ` von ${serverStatus.monthlyLimitUsd} USD` : ''}</p>}
-        <p className="help">Eigener Schlüssel: wird verschlüsselt auf dem Server gespeichert{serverStatus && !serverStatus.keyStorage ? ' (auf diesem Server nicht eingerichtet)' : ''} und nie an Geräte zurückgegeben.</p>
-        <div className="row"><input type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Schlüssel einfügen" style={{ maxWidth: 300 }} />
-          <button className="btn" disabled={key.length < 20} onClick={async () => { try { await api('PUT', '/api/ai/key', { provider: s.aiProvider, apiKey: key }); setKey(''); toast('Schlüssel verschlüsselt gespeichert.', 'ok'); } catch (e) { toast((e as Error).message, 'error'); } }}>Auf Server speichern</button></div>
-      </>)}
-      <button className="btn" style={{ marginTop: 10 }} disabled={testing || s.aiMode === 'off'} onClick={async () => {
-        setTesting(true);
-        try { if (s.aiMode === 'device') { const r = await testConnection(await deviceConfig()); toast(r.message, r.ok ? 'ok' : 'error'); } else { await api('POST', '/api/ai/turn', { request: { system: 'Antworte nur mit OK.', messages: [{ role: 'user', content: 'Test' }], task: 'simple', maxTokens: 256 }, provider: s.aiProvider, models: s.aiModels, purpose: 'test' }); toast('Verbindung erfolgreich.', 'ok'); } }
-        catch (e) { toast((e as Error).message, 'error'); }
-        setTesting(false);
-      }}>{testing ? 'Teste …' : 'Verbindung prüfen'}</button>
-      {s.aiMode === 'device' && <><h3 style={{ marginTop: 16 }}>Verbrauch auf diesem Gerät</h3>
-        <p>Diesen Monat: <b>{monthlySpend(usage).toFixed(3)} USD</b> ({usage.length} Aufrufe gesamt)</p>
-        <div className="table-wrap" style={{ maxHeight: 200, overflowY: 'auto' }}><table><tbody>{usage.slice(-30).reverse().map((u, i) => <tr key={i}><td>{new Date(u.at).toLocaleString('de-DE')}</td><td>{u.purpose}</td><td>{u.model}</td><td className="num">{u.inputTokens}/{u.outputTokens}</td><td className="num">{u.costUsd === null ? '?' : `${u.costUsd.toFixed(4)} $`}</td></tr>)}</tbody></table></div>
-        <p className="help">Kosten werden aus den Token-Zahlen und der Preisliste des Anbieters berechnet (Anthropic-Preise Stand 11/2026; OpenAI-Preise bitte prüfen).</p></>}
-    </div>
+  const keyProvider = s.aiProvider === 'anthropic' || s.aiProvider === 'openai';
+  return <div style={{ marginTop: 12 }}>
+    {keyProvider && <label className="check"><input type="checkbox" checked={s.aiMode === 'server'} onChange={(e) => setSettings({ aiMode: e.target.checked ? 'server' : 'device' })} />KI über den KitchenPilot-Server nutzen (Schlüssel liegt dann verschlüsselt auf dem Server)</label>}
+    {s.aiMode === 'server' && keyProvider && (!auth.token ? <p className="help">Dafür bitte unter „Konto & Geräte“ anmelden.</p> : <>
+      {serverStatus && <p>Verbrauch diesen Monat: <b>{serverStatus.monthSpendUsd.toFixed(2)} USD</b>{serverStatus.monthlyLimitUsd ? ` von ${serverStatus.monthlyLimitUsd} USD` : ''}</p>}
+      <div className="row"><input type="password" autoComplete="off" value={key} onChange={(e) => setKey(e.target.value)} placeholder="Schlüssel für den Server" style={{ maxWidth: 300 }} />
+        <button className="btn" disabled={key.length < 20} onClick={async () => { try { await api('PUT', '/api/ai/key', { provider: s.aiProvider, apiKey: key }); setKey(''); toast('Schlüssel verschlüsselt auf dem Server gespeichert.', 'ok'); } catch (e) { toast((e as Error).message, 'error'); } }}>Auf Server speichern</button></div>
+    </>)}
+    {keyProvider && <div className="field" style={{ marginTop: 10 }}><label>Monatliches Ausgabenlimit (USD, 0 = ohne)</label><input type="number" min={0} value={s.aiMonthlyLimitUsd} onChange={(e) => setSettings({ aiMonthlyLimitUsd: Number(e.target.value) })} style={{ maxWidth: 160 }} /></div>}
+    <label className="check" style={{ marginTop: 10 }}><input type="checkbox" checked={s.aiProvider === 'openai-compatible'} onChange={(e) => setSettings(e.target.checked ? { aiProvider: 'openai-compatible', aiMode: 'device', aiModels: DEFAULT_MODELS['openai-compatible'] } : { aiProvider: 'chatgpt', aiModels: { simple: '', complex: '', vision: '' } })} />Lokales oder OpenAI-kompatibles Modell (z. B. Ollama)</label>
+    {s.aiProvider === 'openai-compatible' && <div className="inline-fields"><div className="field"><label>Adresse</label><input value={s.aiBaseUrl} onChange={(e) => setSettings({ aiBaseUrl: e.target.value })} placeholder="http://localhost:11434/v1" /></div>
+      <div className="field"><label>Modell</label><input value={s.aiModels.complex} onChange={(e) => setSettings({ aiModels: { simple: e.target.value, complex: e.target.value, vision: e.target.value } })} /></div></div>}
+    <div className="row" style={{ marginTop: 10 }}><button className="btn small" disabled={testing || s.aiMode === 'off'} onClick={async () => {
+      setTesting(true);
+      try { const r = await aiTurn({ system: 'Antworte nur mit OK.', messages: [{ role: 'user', content: 'Test' }], task: 'simple', maxTokens: 256 }, 'test'); toast(`Verbindung erfolgreich (${r.model}).`, 'ok'); } catch (e) { toast((e as Error).message, 'error'); }
+      setTesting(false);
+    }}>{testing ? 'Teste …' : 'Verbindung prüfen'}</button>
+      <span className="help">Aufrufe auf diesem Gerät: {usage.length} · diesen Monat {monthlySpend(usage).toFixed(2)} USD{s.aiProvider === 'chatgpt' ? ' (ChatGPT-Abo: keine API-Kosten)' : ''}</span></div>
   </div>;
 }
 

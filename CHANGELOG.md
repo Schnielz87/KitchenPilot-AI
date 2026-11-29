@@ -23,6 +23,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 - KI-Schnittstelle: OpenAI Responses-API (API-Schlüssel und ChatGPT-Abo), Websuche mit Quellen für OpenAI und Anthropic.
 - Automatische Händler-Recherche: KI-Websuche je Händler-Domain (IKEA, XXXLutz, Höffner, mömax, ROLLER, OBI, Möbel Martin) für Schränke, Geräte, Arbeitsplatte, Leistungen; nur belegte Links, offene Positionen statt 0 €, Prüfung durch Nutzer, Preisverlauf.
 ### Geändert
+- KI-Einrichtung stark vereinfacht wie in Mathe-/Englisch-App: eine Karte mit Anbieterwahl, „Continue with ChatGPT“, Anmeldestatus, automatische Modellwahl; Technisches unter „Erweitert“. Einrichtungskarte erscheint auch direkt im KI-Berater und in der Recherche.
 - Frühere Aussage „ChatGPT-Kontoverknüpfung nicht möglich“ korrigiert.
 
 ## [0.1.4-alpha] – 2026-11-29
