@@ -146,7 +146,7 @@ tr.sel { background: var(--info-bg); }
 @media (max-width: 900px) {
   .app { grid-template-columns: 1fr; }
   .sidebar { display: none; }
-  .main { padding: 16px 16px 96px; }
+  .main { padding: 16px 16px calc(150px + env(safe-area-inset-bottom)); }
   .grid-2, .grid-2.wide-left, .plan-grid, .plan-grid.three { grid-template-columns: minmax(0, 1fr); }
   .mobile-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--border); z-index: 40; padding-bottom: env(safe-area-inset-bottom); }
   .mobile-nav button { flex: 1; border: 0; background: none; font: inherit; font-size: .7rem; padding: 8px 2px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }

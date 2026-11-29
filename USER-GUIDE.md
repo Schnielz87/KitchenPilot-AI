@@ -15,7 +15,7 @@ KitchenPilot AI hilft Ihnen, Ihre neue Küche ohne Fachkenntnisse zu planen: Sie
 
 ### So funktioniert der Assistent
 Beim Öffnen der App startet der **Planungsassistent**. Er stellt Ihnen – wie ein Küchenberater im Gespräch – eine Frage nach der anderen:
-1. **Ihr Raum heute:** Raumform, Länge der Küchenwand (Wand A), Raumtiefe, Raumhöhe, Tür, Fenster, Wasser- und Herdanschluss, Heizkörper, Geräte zum Weiterverwenden.
+1. **Ihr Raum heute:** Raumform, Länge aller Wände (A bis D), Raumhöhe, Tür, bis zu zwei Fenster, Wasser- und Herdanschluss, Heizkörper, Geräte zum Weiterverwenden.
 2. **Ihr Bedarf:** Personen im Haushalt, Körpergröße, wie oft Sie kochen, gewünschte Geräte, Backofen auf Augenhöhe, Kochfeld, Dunstabzug, Markenwünsche, Küchenform, Budget.
    - **Markenwünsche:** „Egal – keine Vorliebe“, „Eine Marke für alle Geräte“ oder „Für einzelne Geräte festlegen“ (z. B. Backofen Miele, Kühlschrank Liebherr, Rest egal). Anschließend wählen Sie, ob die Marke **unbedingt** sein muss (wird nie automatisch ausgetauscht) oder nur **schön wäre**.
 3. **Ihre neue Küche:** Stil, Frontfarbe, matt oder glänzend, Griffe, Öffnungsart (Soft-Close, Antippen, Klappen), Schubladen oder Türen, Hängeschränke oder Regale, Arbeitsplatte.
@@ -25,6 +25,9 @@ Danach plant KitchenPilot automatisch drei **Küchenvorschauen** mit 3D-Ansicht,
 ### Messen leicht gemacht
 - Maße geben Sie in **Zentimetern** ein.
 - **Wand A** ist die Wand, an der Ihre Küche hauptsächlich stehen soll. B ist rechts davon, C gegenüber, D links.
+- **Skizze antippen:** Die Raumskizze ist maßstabsgetreu. Tippen Sie auf eine Wand, um sie auszuwählen – bei den Wandlängen springt die Eingabe dann direkt in das passende Feld, bei Tür, Fenster und Anschlüssen wird die Wand übernommen.
+- **Live-Vorschau:** Tür (orange, mit Aufschlag), Fenster (blau), Wasser 💧 und Herd ⚡ erscheinen sofort an der eingegebenen Stelle in der Skizze. So sehen Sie direkt, ob die Angaben stimmen.
+- **Wand C und D** können Sie leer lassen, wenn sie genauso lang sind wie A bzw. B.
 - Abstände messen Sie immer von der **rechten Ecke**, wenn Sie vor der Wand stehen. Die Skizze markiert diese Ecke mit einem Punkt.
 
 ### Zurück, überspringen, ändern

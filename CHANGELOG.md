@@ -4,6 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 
 ## [Unveröffentlicht] – 0.1.x-alpha
 ### Hinzugefügt
+- Planungsassistent: maßstabsgetreue, antippbare Raumskizze mit Live-Vorschau von Tür, Fenstern und Anschlüssen; alle vier Wandlängen auf einer Seite; bis zu zwei Fenster. Untere Texte auf dem Handy nicht mehr von der Menüleiste verdeckt.
 - Monorepo mit Kern-Bibliothek, Web-App/PWA, Android-Projekt (Capacitor), Windows-Anwendung (Electron), Server.
 - Datenmodell mit Maß-Vertrauensstufen, Raumgeometrie, regelbasierter Planer (einzeilig, L, U, zweizeilig, Insel).
 - Kitchen Fit Check mit 16 Prüfgruppen; Freigabe „bestellbereit“ nur ohne kritische Fehler und mit bestätigten Maßen.

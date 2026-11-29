@@ -81,6 +81,26 @@ function readPlace(p: Project, id: string): Record<string, unknown> | undefined 
   return c ? { wall: c.wallId, offset: toCm(c.offsetMm.valueMm) } : undefined;
 }
 
+function windowQuestion(id: string, openingId: string, title: string, noneLabel: string, relevant?: (p: Project) => boolean): Question {
+  return {
+    id, phase: 'raum', kind: 'form', title, noneLabel, relevant,
+    help: 'Tippen Sie in der Skizze auf die Wand mit dem Fenster. Abstand von der rechten Ecke bis zur Fensterkante; die Brüstung ist die Höhe vom Boden bis zur Fensterbank.',
+    fields: [
+      { key: 'wall', label: 'Wand', kind: 'wall' },
+      { key: 'offset', label: 'Abstand von der rechten Ecke', kind: 'cm', min: 0, max: 2000 },
+      { key: 'width', label: 'Breite des Fensters', kind: 'cm', min: 30, max: 500 },
+      { key: 'sill', label: 'Höhe der Fensterbank über dem Boden', kind: 'cm', min: 0, max: 250, hint: 'meist 90–110 cm' },
+    ],
+    value: (p) => { const d = p.room.openings.find((o) => o.id === openingId); return d ? { wall: d.wallId, offset: toCm(d.offsetMm.valueMm), width: toCm(d.widthMm.valueMm), sill: toCm(d.sillMm.valueMm) } : undefined; },
+    apply: (p, a) => {
+      const others = p.room.openings.filter((o) => o.id !== openingId && !(openingId === 'ia-window' && !a && o.id === 'ia-window2'));
+      if (!a || typeof a !== 'object') return { ...p, room: { ...p.room, openings: others } };
+      const f = a as Record<string, unknown>;
+      return { ...p, room: { ...p.room, openings: [...others, { id: openingId, kind: 'window', wallId: String(f.wall), offsetMm: cm(f.offset), widthMm: cm(f.width), heightMm: manualMeasure(1200), sillMm: cm(f.sill) }] } };
+    },
+  };
+}
+
 export const QUESTIONS: Question[] = [
   // ------------------------------------------------------------------ 1. Ihr Raum
   {
@@ -91,18 +111,26 @@ export const QUESTIONS: Question[] = [
     apply: (p, a) => (a === 'rect' && !isRect(p) ? { ...p, room: { ...rectangularRoom(), openings: [], connections: p.room.connections, obstacles: [], existing: p.room.existing, heightMm: p.room.heightMm } } : p),
   },
   {
-    id: 'room.wallA', phase: 'raum', kind: 'cm', unit: 'cm', min: 100, max: 2000, highlightWall: 'w1',
-    title: 'Wie lang ist die Wand, an der Ihre Küche hauptsächlich stehen soll?',
-    help: 'Das ist „Wand A“. Messen Sie am Boden von Ecke zu Ecke – mit Maßband oder Zollstock.',
-    relevant: isRect, value: (p) => toCm(p.room.walls[0]?.lengthMm.valueMm),
-    apply: (p, a) => setWall(setWall(p, 'w1', a), 'w3', a),
-  },
-  {
-    id: 'room.wallB', phase: 'raum', kind: 'cm', unit: 'cm', min: 100, max: 2000, highlightWall: 'w2',
-    title: 'Wie tief ist der Raum?',
-    help: 'Messen Sie die Wand rechts neben Wand A („Wand B“), ebenfalls am Boden von Ecke zu Ecke.',
-    relevant: isRect, value: (p) => toCm(p.room.walls[1]?.lengthMm.valueMm),
-    apply: (p, a) => setWall(setWall(p, 'w2', a), 'w4', a),
+    id: 'room.walls', phase: 'raum', kind: 'form', title: 'Wie lang sind die Wände?',
+    help: 'Tippen Sie in der Skizze auf eine Wand und geben Sie ihre Länge ein (am Boden von Ecke zu Ecke). Wand A ist die Wand, an der Ihre Küche hauptsächlich stehen soll. Die gegenüberliegende Wand wird automatisch übernommen – nur ändern, wenn sie anders lang ist.',
+    relevant: isRect,
+    fields: [
+      { key: 'w1', label: 'Wand A (Küchenwand)', kind: 'cm', min: 100, max: 2000 },
+      { key: 'w2', label: 'Wand B (rechts von A)', kind: 'cm', min: 100, max: 2000 },
+      { key: 'w3', label: 'Wand C (gegenüber von A)', kind: 'cm', min: 100, max: 2000, optional: true, hint: 'leer = gleich lang wie A' },
+      { key: 'w4', label: 'Wand D (gegenüber von B)', kind: 'cm', min: 100, max: 2000, optional: true, hint: 'leer = gleich lang wie B' },
+    ],
+    value: (p) => { const v = Object.fromEntries(p.room.walls.map((w) => [w.id, toCm(w.lengthMm.valueMm)]).filter(([, x]) => x !== undefined)); return Object.keys(v).length ? v : undefined; },
+    apply: (p, a) => {
+      const f = (a ?? {}) as Record<string, unknown>;
+      const has = (k: string) => f[k] !== undefined && f[k] !== '' && f[k] !== null;
+      let q = p;
+      if (has('w1')) q = setWall(q, 'w1', f.w1);
+      if (has('w2')) q = setWall(q, 'w2', f.w2);
+      q = setWall(q, 'w3', has('w3') ? f.w3 : f.w1);
+      q = setWall(q, 'w4', has('w4') ? f.w4 : f.w2);
+      return q;
+    },
   },
   {
     id: 'room.height', phase: 'raum', kind: 'cm', unit: 'cm', min: 180, max: 500, title: 'Wie hoch ist der Raum?',
@@ -128,24 +156,8 @@ export const QUESTIONS: Question[] = [
       return { ...p, room: { ...p.room, openings: [...others, { id: 'ia-door', kind: 'door', wallId: String(f.wall), offsetMm: cm(f.offset), widthMm: cm(f.width ?? 90), heightMm: manualMeasure(2000), sillMm: manualMeasure(0), swingInward: f.inward !== false, hinge: 'left' }] } };
     },
   },
-  {
-    id: 'room.window', phase: 'raum', kind: 'form', title: 'Gibt es ein Fenster?',
-    help: 'Abstand von der rechten Ecke bis zur Fensterkante. Die Brüstung ist die Höhe vom Boden bis zur Fensterbank.',
-    noneLabel: 'Kein Fenster',
-    fields: [
-      { key: 'wall', label: 'Wand', kind: 'wall' },
-      { key: 'offset', label: 'Abstand von der rechten Ecke', kind: 'cm', min: 0, max: 2000 },
-      { key: 'width', label: 'Breite des Fensters', kind: 'cm', min: 30, max: 500 },
-      { key: 'sill', label: 'Höhe der Fensterbank über dem Boden', kind: 'cm', min: 0, max: 250, hint: 'meist 90–110 cm' },
-    ],
-    value: (p) => { const d = p.room.openings.find((o) => o.id === 'ia-window'); return d ? { wall: d.wallId, offset: toCm(d.offsetMm.valueMm), width: toCm(d.widthMm.valueMm), sill: toCm(d.sillMm.valueMm) } : undefined; },
-    apply: (p, a) => {
-      const others = p.room.openings.filter((o) => o.id !== 'ia-window');
-      if (!a || typeof a !== 'object') return { ...p, room: { ...p.room, openings: others } };
-      const f = a as Record<string, unknown>;
-      return { ...p, room: { ...p.room, openings: [...others, { id: 'ia-window', kind: 'window', wallId: String(f.wall), offsetMm: cm(f.offset), widthMm: cm(f.width), heightMm: manualMeasure(1200), sillMm: cm(f.sill) }] } };
-    },
-  },
+  windowQuestion('room.window', 'ia-window', 'Gibt es ein Fenster?', 'Kein Fenster'),
+  windowQuestion('room.window2', 'ia-window2', 'Gibt es ein weiteres Fenster?', 'Kein weiteres Fenster', (p) => p.room.openings.some((o) => o.id === 'ia-window')),
   {
     id: 'room.water', phase: 'raum', kind: 'form', title: 'Wo ist der Wasseranschluss für die Spüle?',
     help: 'Meist unter der jetzigen Spüle. Wenn möglich bleibt die Spüle dort – das spart Installationskosten.',

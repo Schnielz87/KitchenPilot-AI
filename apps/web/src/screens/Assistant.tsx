@@ -55,12 +55,27 @@ export function AssistantScreen() {
 
 // ------------------------------------------------------------------ eine Frage
 
+const showSketchFor = (q: Question) => q.phase === 'raum' && q.id !== 'room.shape' && q.id !== 'room.reuse';
+
 function QuestionCard({ p, q, onSubmit, onSkip, onBack, canBack, counter }: { p: Project; q: Question; onSubmit: (a: Answer) => void; onSkip: () => void; onBack: () => void; canBack: boolean; counter: string }) {
   const initial = q.value?.(p);
   const [val, setVal] = useState<Answer | undefined>(initial);
   const [form, setForm] = useState<Record<string, unknown>>(() => (initial && typeof initial === 'object' && !Array.isArray(initial) ? { ...(initial as Record<string, unknown>) } : q.kind === 'form' && q.id === 'room.door' ? { inward: true } : {}));
-  const showSketch = q.phase === 'raum' && q.id !== 'room.shape' && q.id !== 'room.reuse';
+  const showSketch = showSketchFor(q);
   const fields = typeof q.fields === 'function' ? q.fields(p) : q.fields ?? [];
+  const [focusKey, setFocusKey] = useState<string | null>(null);
+  const hasWallField = fields.some((f) => f.kind === 'wall');
+  const isWallLengths = q.id === 'room.walls';
+  const toAnswer = (f: Record<string, unknown>) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, typeof v === 'string' && /^[\d.]+$/.test(v) ? Number(v) : v]));
+  /** Live-Vorschau: aktuelle Eingabe schon in der Skizze zeigen. */
+  const live = useMemo(() => {
+    if (q.kind !== 'form' || !showSketchFor(q)) return p;
+    try { return q.apply(p, toAnswer(form)); } catch { return p; }
+  }, [p, q, form]);
+  const onWall = (wallId: string) => {
+    if (hasWallField) setForm({ ...form, wall: wallId });
+    else if (isWallLengths) { setFocusKey(wallId); document.getElementById(`f-${wallId}`)?.focus(); }
+  };
   const formOk = q.kind === 'form' && fields.every((f) => f.optional || f.kind === 'yesno' || (form[f.key] !== undefined && form[f.key] !== ''));
   const numOk = (q.kind === 'cm' || q.kind === 'number') && val !== undefined && val !== null && val !== '' && Number(val) >= (q.min ?? 0) && Number(val) <= (q.max ?? 1e9);
 
@@ -68,7 +83,7 @@ function QuestionCard({ p, q, onSubmit, onSkip, onBack, canBack, counter }: { p:
     <div className="muted small-caps">{PHASE_LABEL[q.phase]} · {counter}</div>
     <h1 className="q-title">{q.title}</h1>
     {q.help && <p className="help q-help">{q.help}</p>}
-    {showSketch && <RoomSketch p={p} highlight={q.kind === 'form' ? String(form.wall ?? '') : q.highlightWall} />}
+    {showSketch && <RoomSketch p={live} highlight={isWallLengths ? focusKey ?? undefined : q.kind === 'form' ? (form.wall ? String(form.wall) : undefined) : q.highlightWall} onWall={hasWallField || isWallLengths ? onWall : undefined} />}
 
     {(q.kind === 'cm' || q.kind === 'number') && <div className="q-input">
       <input autoFocus inputMode="numeric" value={val === undefined || val === null ? '' : String(val)} onChange={(e) => setVal(e.target.value.replace(/[^\d,.]/g, '').replace(',', '.'))}
@@ -95,7 +110,7 @@ function QuestionCard({ p, q, onSubmit, onSkip, onBack, canBack, counter }: { p:
         {f.kind === 'select' && <select value={String(form[f.key] ?? '')} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} aria-label={f.label} className="big-select">
           {f.options!.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>}
         {f.kind === 'wall' && <div className="wall-pick">{WALLS.map((w) => <button key={w.value} className={`option compact ${form.wall === w.value ? 'selected' : ''}`} onClick={() => setForm({ ...form, wall: w.value })}><b>Wand {w.label}</b><small>{w.hint}</small></button>)}</div>}
-        {f.kind === 'cm' && <div className="q-input small"><input inputMode="numeric" value={form[f.key] === undefined ? '' : String(form[f.key])} onChange={(e) => setForm({ ...form, [f.key]: e.target.value.replace(/[^\d,.]/g, '').replace(',', '.') })} aria-label={f.label} /><span className="unit">cm</span></div>}
+        {f.kind === 'cm' && <div className="q-input small"><input id={`f-${f.key}`} onFocus={() => setFocusKey(f.key)} inputMode="numeric" value={form[f.key] === undefined ? '' : String(form[f.key])} onChange={(e) => setForm({ ...form, [f.key]: e.target.value.replace(/[^\d,.]/g, '').replace(',', '.') })} aria-label={f.label} /><span className="unit">cm</span></div>}
         {f.kind === 'yesno' && <div className="row">{[true, false].map((b) => <button key={String(b)} className={`option compact ${form[f.key] === b ? 'selected' : ''}`} onClick={() => setForm({ ...form, [f.key]: b })}><b>{b ? 'Ja' : 'Nein'}</b></button>)}</div>}
         {f.hint && <small className="muted">{f.hint}</small>}
       </div>)}
@@ -106,7 +121,7 @@ function QuestionCard({ p, q, onSubmit, onSkip, onBack, canBack, counter }: { p:
       <span className="spacer" />
       {(q.kind === 'cm' || q.kind === 'number') && <button className="btn primary big" disabled={!numOk} onClick={() => onSubmit(Number(val))}>Weiter ›</button>}
       {q.kind === 'multi' && <button className="btn primary big" onClick={() => onSubmit(Array.isArray(val) ? val : [])}>Weiter ›</button>}
-      {q.kind === 'form' && <button className="btn primary big" disabled={!formOk} onClick={() => onSubmit(Object.fromEntries(Object.entries(form).map(([k, v]) => [k, typeof v === 'string' && /^[\d.]+$/.test(v) ? Number(v) : v])))}>Weiter ›</button>}
+      {q.kind === 'form' && <button className="btn primary big" disabled={!formOk} onClick={() => onSubmit(toAnswer(form))}>Weiter ›</button>}
     </div>
     <div className="row" style={{ marginTop: 10 }}>
       {q.noneLabel && <button className="btn ghost" onClick={() => onSubmit(null)}>{q.noneLabel}</button>}
@@ -115,35 +130,60 @@ function QuestionCard({ p, q, onSubmit, onSkip, onBack, canBack, counter }: { p:
   </div>;
 }
 
-/** Schematische Raumskizze: A unten (Küchenwand), B rechts, C oben, D links. Punkt = Ecke, ab der gemessen wird. */
-function RoomSketch({ p, highlight }: { p: Project; highlight?: string }) {
-  const W = 260; const H = 190; const m = 30;
-  const box = { x0: m, y0: m, x1: W - m, y1: H - m };
-  const walls: Record<string, [number, number, number, number, string, number, number]> = {
-    w1: [box.x0, box.y1, box.x1, box.y1, 'A', (box.x0 + box.x1) / 2, box.y1 + 20],
-    w2: [box.x1, box.y1, box.x1, box.y0, 'B', box.x1 + 16, (box.y0 + box.y1) / 2],
-    w3: [box.x1, box.y0, box.x0, box.y0, 'C', (box.x0 + box.x1) / 2, box.y0 - 10],
-    w4: [box.x0, box.y0, box.x0, box.y1, 'D', box.x0 - 16, (box.y0 + box.y1) / 2],
-  };
-  const marks = [...p.room.openings.map((o) => ({ wall: o.wallId, kind: o.kind })), ...p.room.connections.filter((c) => c.kind === 'water' || c.kind === 'stove').map((c) => ({ wall: c.wallId, kind: c.kind }))];
+/**
+ * Maßstabsgetreue, antippbare Raumskizze: A unten (Küchenwand), B rechts, C oben, D links.
+ * Punkt = Ecke, ab der gemessen wird (rechte Ecke, wenn man vor der Wand steht).
+ */
+const DIRS: Record<string, { sx: 'x0' | 'x1'; sy: 'y0' | 'y1'; dx: number; dy: number; nx: number; ny: number; label: string }> = {
+  w1: { sx: 'x0', sy: 'y1', dx: 1, dy: 0, nx: 0, ny: -1, label: 'A' },
+  w2: { sx: 'x1', sy: 'y1', dx: 0, dy: -1, nx: -1, ny: 0, label: 'B' },
+  w3: { sx: 'x1', sy: 'y0', dx: -1, dy: 0, nx: 0, ny: 1, label: 'C' },
+  w4: { sx: 'x0', sy: 'y0', dx: 0, dy: 1, nx: 1, ny: 0, label: 'D' },
+};
+
+function RoomSketch({ p, highlight, onWall }: { p: Project; highlight?: string; onWall?: (wallId: string) => void }) {
+  const len = (id: string, fb: number) => p.room.walls.find((w) => w.id === id)?.lengthMm.valueMm ?? fb;
+  const A = len('w1', 3600); const B = len('w2', 3000);
+  const VW = 320; const VH = 250; const pad = 38;
+  const k = Math.min((VW - 2 * pad) / A, (VH - 2 * pad) / B);
+  const w = A * k; const h = B * k;
+  const box = { x0: (VW - w) / 2, y0: (VH - h) / 2, x1: (VW + w) / 2, y1: (VH + h) / 2 };
+  const pt = (wall: string, offMm: number, inMm = 0) => { const d = DIRS[wall]; return { x: box[d.sx] + d.dx * offMm * k + d.nx * inMm * k, y: box[d.sy] + d.dy * offMm * k + d.ny * inMm * k }; };
+  const wallLen = (id: string) => (id === 'w1' || id === 'w3' ? A : B);
+  const icon: Record<string, string> = { water: '💧', stove: '⚡' };
   return <div className="sketch">
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Raumskizze mit Wänden A bis D">
-      <rect x={box.x0} y={box.y0} width={box.x1 - box.x0} height={box.y1 - box.y0} fill="var(--surface-2)" />
-      {Object.entries(walls).map(([id, [x1, y1, x2, y2, label, lx, ly]]) => {
-        const hl = highlight === id;
-        const len = p.room.walls.find((w) => w.id === id)?.lengthMm.valueMm;
-        return <g key={id}>
-          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={hl ? 'var(--accent)' : 'var(--text)'} strokeWidth={hl ? 9 : 5} strokeLinecap="round" />
-          <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" fontSize="13" fontWeight="700" fill={hl ? 'var(--accent)' : 'var(--muted)'}>{label}</text>
-          {len ? <text x={(x1 + x2) / 2 + (id === 'w2' ? -24 : id === 'w4' ? 24 : 0)} y={(y1 + y2) / 2 + (id === 'w1' ? -10 : id === 'w3' ? 14 : 0)} textAnchor="middle" fontSize="10" fill="var(--muted)">{Math.round(len / 10)} cm</text> : null}
-          {hl && <circle cx={x1} cy={y1} r="6" fill="var(--accent)"><title>Ab dieser Ecke messen</title></circle>}
+    <svg viewBox={`0 0 ${VW} ${VH}`} role="img" aria-label="Raumskizze – Wände antippen">
+      <rect x={box.x0} y={box.y0} width={w} height={h} fill="var(--surface-2)" />
+      {Object.keys(DIRS).map((id) => {
+        const a = pt(id, 0); const e = pt(id, wallLen(id)); const hl = highlight === id; const d = DIRS[id];
+        const known = p.room.walls.find((x) => x.id === id)?.lengthMm.valueMm;
+        const m0 = pt(id, wallLen(id) / 2); const mid = { x: m0.x - d.nx * 16, y: m0.y - d.ny * 16 };
+        const rot = d.dx === 0 ? `rotate(${d.nx > 0 ? -90 : 90} ${mid.x} ${mid.y})` : undefined;
+        return <g key={id} onClick={() => onWall?.(id)} style={{ cursor: onWall ? 'pointer' : undefined }}>
+          <line x1={a.x} y1={a.y} x2={e.x} y2={e.y} stroke="transparent" strokeWidth="34" />
+          <line x1={a.x} y1={a.y} x2={e.x} y2={e.y} stroke={hl ? 'var(--accent)' : 'var(--text)'} strokeWidth={hl ? 9 : 5} strokeLinecap="round" />
+          <text x={mid.x} y={mid.y} transform={rot} textAnchor="middle" dominantBaseline="middle" fontSize="13" fontWeight="700" fill={hl ? 'var(--accent)' : 'var(--muted)'}>{d.label}{known ? ` · ${Math.round(known / 10)} cm` : ''}</text>
+          {hl && <circle cx={a.x} cy={a.y} r="7" fill="var(--accent)" />}
         </g>;
       })}
-      {marks.map((mk, i) => { const w = walls[mk.wall]; if (!w) return null; const t = 0.3 + (i % 3) * 0.2; const x = w[0] + (w[2] - w[0]) * t; const y = w[1] + (w[3] - w[1]) * t;
-        return <text key={i} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize="14">{mk.kind === 'door' ? '🚪' : mk.kind === 'window' ? '🪟' : mk.kind === 'water' ? '💧' : '⚡'}</text>; })}
-      <text x={W / 2} y={H / 2} textAnchor="middle" fontSize="11" fill="var(--muted)">Ihr Küchenraum</text>
+      {p.room.openings.map((o) => {
+        if (!DIRS[o.wallId] || o.offsetMm.valueMm === null || o.widthMm.valueMm === null) return null;
+        const off = o.offsetMm.valueMm; const ow = o.widthMm.valueMm;
+        const a = pt(o.wallId, off); const e = pt(o.wallId, off + ow);
+        const col = o.kind === 'window' ? '#4aa3e8' : '#e0913a';
+        const leaf = pt(o.wallId, off, ow);
+        return <g key={o.id} pointerEvents="none">
+          <line x1={a.x} y1={a.y} x2={e.x} y2={e.y} stroke={col} strokeWidth="9" />
+          {o.kind === 'door' && o.swingInward !== false && <path d={`M ${a.x} ${a.y} L ${leaf.x} ${leaf.y} A ${ow * k} ${ow * k} 0 0 ${DIRS[o.wallId].dx + DIRS[o.wallId].dy > 0 ? 1 : 0} ${e.x} ${e.y}`} fill="none" stroke={col} strokeWidth="2" strokeDasharray="4 3" />}
+        </g>;
+      })}
+      {p.room.connections.filter((c) => icon[c.kind] && DIRS[c.wallId]).map((c) => { const q = pt(c.wallId, c.offsetMm.valueMm ?? wallLen(c.wallId) / 2, 160); return <text key={c.id} x={q.x} y={q.y} textAnchor="middle" dominantBaseline="middle" fontSize="15" pointerEvents="none">{icon[c.kind]}</text>; })}
+      {p.room.obstacles.filter((o) => o.wallId && DIRS[o.wallId] && o.offsetMm.valueMm !== null).map((o) => { const a = pt(o.wallId!, o.offsetMm.valueMm!, 60); const e = pt(o.wallId!, o.offsetMm.valueMm! + (o.widthMm.valueMm ?? 600), 60); return <line key={o.id} x1={a.x} y1={a.y} x2={e.x} y2={e.y} stroke="#e57373" strokeWidth="6" pointerEvents="none" />; })}
     </svg>
-    {highlight && <small className="muted">● = Ecke, ab der Sie messen (rechte Ecke, wenn Sie vor der Wand stehen)</small>}
+    <div className="legend" style={{ justifyContent: 'center' }}>
+      <span><i className="dot" style={{ background: '#4aa3e8' }} />Fenster</span><span><i className="dot" style={{ background: '#e0913a' }} />Tür</span><span>💧 Wasser</span><span>⚡ Herd</span>
+    </div>
+    {onWall && <small className="muted">Tippen Sie auf eine Wand, um sie auszuwählen.{highlight ? ' ● = Ecke, ab der Sie messen (rechte Ecke, wenn Sie vor der Wand stehen).' : ''}</small>}
   </div>;
 }
 

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { answer, canPlan, checkVariant, createProject, nextQuestion, planPreview, previousQuestion, progress, type Answer } from '../src';
 
 const ANSWERS: Record<string, Answer> = {
-  'room.shape': 'rect', 'room.wallA': 360, 'room.wallB': 300, 'room.height': 250,
+  'room.shape': 'rect', 'room.walls': { w1: 360, w2: 300 }, 'room.height': 250,
   'room.door': { wall: 'w4', offset: 180, width: 90, inward: true },
-  'room.window': { wall: 'w3', offset: 120, width: 120, sill: 100 },
+  'room.window': { wall: 'w3', offset: 120, width: 120, sill: 100 }, 'room.window2': null,
   'room.water': { wall: 'w1', offset: 150 }, 'room.stove': { wall: 'w1', offset: 280 }, 'room.radiator': null, 'room.reuse': [],
   'needs.household': '3', 'needs.bodyHeight': 178, 'needs.cooking': 'high', 'needs.appliances': ['sink', 'dishwasher', 'cooktop', 'oven', 'fridge', 'hood'],
   'needs.highOven': 'yes', 'needs.cooktop': 'induction', 'needs.hood': 'downdraft', 'needs.brandMode': 'each', 'needs.brandEach': { oven: 'Miele' }, 'needs.brandStrength': 'must', 'needs.layout': '', 'needs.budget': 12000,
@@ -24,7 +24,7 @@ describe('Planungsassistent', () => {
       if (order.length > 60) throw new Error('Endlosschleife');
     }
     expect(order[0]).toBe('room.shape');
-    expect(order.indexOf('room.wallA')).toBeLessThan(order.indexOf('needs.household'));
+    expect(order.indexOf('room.walls')).toBeLessThan(order.indexOf('needs.household'));
     expect(order.indexOf('needs.budget')).toBeLessThan(order.indexOf('design.style'));
     expect(progress(p)).toMatchObject({ percent: 100, phase: 'fertig' });
     expect(canPlan(p).ok).toBe(true);
@@ -50,7 +50,7 @@ describe('Planungsassistent', () => {
 
   it('„Zurück“ öffnet die vorige Frage, Antworten werden ersetzt statt angehäuft', () => {
     let p = createProject('Test');
-    for (const id of ['room.shape', 'room.wallA', 'room.wallB', 'room.height', 'room.door']) p = answer(p, id, ANSWERS[id]);
+    for (const id of ['room.shape', 'room.walls', 'room.height', 'room.door']) p = answer(p, id, ANSWERS[id]);
     expect(previousQuestion(p, nextQuestion(p)!.id)!.id).toBe('room.door');
     p = answer(p, 'room.door', { wall: 'w2', offset: 50, width: 80, inward: false });
     expect(p.room.openings.filter((o) => o.kind === 'door')).toHaveLength(1);
@@ -85,5 +85,20 @@ describe('Markenwünsche im Assistenten', () => {
     p = answer(p, 'needs.brandAll', 'Bosch');
     expect(p.wishes.brandWishes.map((b) => b.category).sort()).toEqual(['cooktop', 'dishwasher', 'fridge', 'oven']);
     expect(p.wishes.brandWishes.every((b) => b.brand === 'Bosch' && b.strength === 'must')).toBe(true);
+  });
+});
+
+describe('Wände und mehrere Fenster', () => {
+  it('Gegenüberliegende Wände werden übernommen, abweichende Längen bleiben erhalten; zweites Fenster', () => {
+    let p = createProject('T');
+    p = answer(p, 'room.walls', { w1: 400, w2: 280 });
+    expect(p.room.walls.map((w) => w.lengthMm.valueMm)).toEqual([4000, 2800, 4000, 2800]);
+    p = answer(p, 'room.walls', { w1: 400, w2: 280, w3: 395 });
+    expect(p.room.walls[2].lengthMm.valueMm).toBe(3950);
+    p = answer(p, 'room.window', { wall: 'w3', offset: 50, width: 100, sill: 95 });
+    p = answer(p, 'room.window2', { wall: 'w2', offset: 80, width: 80, sill: 95 });
+    expect(p.room.openings.filter((o) => o.kind === 'window')).toHaveLength(2);
+    p = answer(p, 'room.window', null);
+    expect(p.room.openings.filter((o) => o.kind === 'window')).toHaveLength(0);
   });
 });
