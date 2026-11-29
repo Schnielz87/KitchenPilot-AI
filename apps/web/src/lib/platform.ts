@@ -2,7 +2,7 @@
  * Plattformschicht: Web/PWA, Android (Capacitor) und Windows (Electron) teilen die Oberfläche.
  * Gerätespezifisches (sichere Schlüsselablage, Updates, Dateien) läuft über diese Schnittstelle.
  */
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor, CapacitorHttp, registerPlugin } from '@capacitor/core';
 
 declare const __APP_VERSION__: string;
 declare const __UPDATE_PUBKEY__: string;
@@ -23,6 +23,7 @@ export interface DesktopBridge {
   onUpdateProgress(cb: (pct: number) => void): void;
   saveFile(name: string, data: Uint8Array): Promise<string | null>;
   chatgpt: ChatGptBridge;
+  netFetch(req: { url: string; method: string; headers: Record<string, string>; body?: string }): Promise<{ status: number; headers: Record<string, string>; body: string }>;
   toggleFullscreen(): void;
   openChatWindow(): void;
 }
@@ -159,4 +160,42 @@ export function deviceName(): string {
   if (p === 'android') return /Android [\d.]+; ([^;)]+)/.exec(ua)?.[1]?.trim() ?? 'Android-Gerät';
   if (p === 'windows') return 'Windows-PC';
   return /Mobile/.test(ua) ? 'Mobiler Browser' : 'Browser';
+}
+
+// ------------------------------------------------------------ Native HTTP-Anfragen (KI-Anbieter)
+
+function headersOf(h?: HeadersInit): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!h) return out;
+  new Headers(h).forEach((v, k) => { out[k] = v; });
+  return out;
+}
+
+function toResponse(status: number, headers: Record<string, string>, body: string): Response {
+  const noBody = status === 204 || status === 304;
+  return new Response(noBody ? null : body, { status, headers });
+}
+
+/**
+ * fetch für KI-Anfragen: Android über die native HTTP-Schicht (CapacitorHttp), Windows über den Hauptprozess.
+ * So gibt es keine Browser-CORS-Sperren (wie in der Mathe-/Englisch-App, die nativ anfragen).
+ */
+export function nativeFetch(): typeof fetch {
+  const p = platform();
+  if (p === 'android') return (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    const headers = headersOf(init?.headers);
+    const raw = typeof init?.body === 'string' ? init.body : undefined;
+    let data: unknown = raw;
+    if (raw && /json/i.test(headers['content-type'] ?? '')) { try { data = JSON.parse(raw); } catch { data = raw; } }
+    const r = await CapacitorHttp.request({ url, method: init?.method ?? 'GET', headers, data, responseType: 'text', connectTimeout: 30000, readTimeout: 300000 });
+    const body = typeof r.data === 'string' ? r.data : JSON.stringify(r.data ?? '');
+    return toResponse(r.status, Object.fromEntries(Object.entries(r.headers ?? {}).map(([k, v]) => [k.toLowerCase(), String(v)])), body);
+  }) as typeof fetch;
+  if (p === 'windows' && desktop?.netFetch) return (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+    const r = await desktop!.netFetch({ url, method: init?.method ?? 'GET', headers: headersOf(init?.headers), body: typeof init?.body === 'string' ? init.body : undefined });
+    return toResponse(r.status, r.headers, r.body);
+  }) as typeof fetch;
+  return fetch.bind(globalThis);
 }

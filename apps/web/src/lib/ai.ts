@@ -2,7 +2,7 @@
 import { AiError, assertWithinLimit, cacheKey, runTurn, type AiConfig, type TurnRequest, type TurnResult, type UsageEntry } from '@kitchenpilot/core';
 import { get, set } from 'idb-keyval';
 import { serverAiTurn } from './api';
-import { chatgptBridge, platform, secretStore } from './platform';
+import { chatgptBridge, nativeFetch, platform, secretStore } from './platform';
 import { getState } from './store';
 
 export const keyName = (provider: string) => `ai-key-${provider}`;
@@ -12,10 +12,10 @@ export async function deviceConfig(): Promise<AiConfig> {
   if (s.aiProvider === 'chatgpt') {
     const b = chatgptBridge();
     if (!b) throw new AiError('„Mit ChatGPT anmelden“ gibt es in der Android- und Windows-App.', 'config');
-    return { provider: 'chatgpt', models: s.aiModels, monthlyLimitUsd: 0, browser: true, getAccessToken: () => b.accessToken() };
+    return { provider: 'chatgpt', models: s.aiModels, monthlyLimitUsd: 0, browser: true, getAccessToken: () => b.accessToken(), fetch: nativeFetch() };
   }
   const apiKey = (await secretStore().get(keyName(s.aiProvider))) ?? undefined;
-  return { provider: s.aiProvider, apiKey, baseUrl: s.aiBaseUrl || undefined, models: s.aiModels, monthlyLimitUsd: s.aiMonthlyLimitUsd, browser: true };
+  return { provider: s.aiProvider, apiKey, baseUrl: s.aiBaseUrl || undefined, models: s.aiModels, monthlyLimitUsd: s.aiMonthlyLimitUsd, browser: true, ...(s.aiProvider === 'openai-compatible' ? {} : { fetch: nativeFetch() }) };
 }
 
 export async function usageLog(): Promise<UsageEntry[]> { return ((await get('ai-usage')) as UsageEntry[] | undefined) ?? []; }

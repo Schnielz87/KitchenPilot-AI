@@ -34,6 +34,8 @@ export interface AiConfig {
   prices?: Record<string, ModelPrice>;
   /** Für chatgpt: liefert ein gültiges (ggf. erneuertes) Access-Token aus der Geräte-Anmeldung. */
   getAccessToken?: () => Promise<string>;
+  /** Eigene fetch-Implementierung (Android/Windows: nativ, ohne Browser-CORS-Sperren). */
+  fetch?: typeof fetch;
 }
 
 /** Preise in USD je 1 Mio. Tokens. Anthropic laut Preisliste (Stand 2026-11); OpenAI-Werte bitte in den Einstellungen prüfen. */
@@ -139,7 +141,7 @@ function mapError(e: unknown): AiError {
   if (status === 401 || status === 403) return new AiError('Der KI-Anbieter hat den Schlüssel abgelehnt. Bitte API-Schlüssel prüfen.', 'auth');
   if (status === 429) return new AiError('Anfragelimit des KI-Anbieters erreicht. Bitte später erneut versuchen.', 'rate');
   if (status && status >= 500) return new AiError('Der KI-Anbieter ist vorübergehend nicht erreichbar.', 'provider');
-  if (!status) return new AiError(`Keine Verbindung zum KI-Anbieter (${msg}).`, 'network');
+  if (!status) return new AiError('Keine Verbindung zum KI-Anbieter. Bitte Internetverbindung prüfen und erneut versuchen.', 'network');
   return new AiError(`KI-Fehler (${status}): ${msg}`, 'provider');
 }
 
@@ -147,7 +149,7 @@ function mapError(e: unknown): AiError {
 
 async function anthropicTurn(cfg: AiConfig, model: string, req: TurnRequest): Promise<TurnResult> {
   if (!cfg.apiKey && cfg.browser) throw new AiError('Kein API-Schlüssel hinterlegt.', 'config');
-  const client = new Anthropic({ apiKey: cfg.apiKey, baseURL: cfg.baseUrl || undefined, dangerouslyAllowBrowser: !!cfg.browser });
+  const client = new Anthropic({ apiKey: cfg.apiKey, baseURL: cfg.baseUrl || undefined, dangerouslyAllowBrowser: !!cfg.browser, ...(cfg.fetch ? { fetch: cfg.fetch } : {}) });
   const messages: Anthropic.MessageParam[] = [];
   for (const m of req.messages) {
     if (m.role === 'user') {
@@ -212,7 +214,7 @@ async function anthropicTurn(cfg: AiConfig, model: string, req: TurnRequest): Pr
 
 async function openaiTurn(cfg: AiConfig, model: string, req: TurnRequest): Promise<TurnResult> {
   if (!cfg.apiKey && cfg.provider === 'openai' && cfg.browser) throw new AiError('Kein API-Schlüssel hinterlegt.', 'config');
-  const client = new OpenAI({ apiKey: cfg.apiKey || 'not-needed', baseURL: cfg.baseUrl || undefined, dangerouslyAllowBrowser: !!cfg.browser });
+  const client = new OpenAI({ apiKey: cfg.apiKey || 'not-needed', baseURL: cfg.baseUrl || undefined, dangerouslyAllowBrowser: !!cfg.browser, ...(cfg.fetch ? { fetch: cfg.fetch } : {}) });
   const messages: OpenAI.Chat.ChatCompletionMessageParam[] = [{ role: 'system', content: req.system }];
   for (const m of req.messages) {
     if (m.role === 'user') {
@@ -253,7 +255,7 @@ async function openaiTurn(cfg: AiConfig, model: string, req: TurnRequest): Promi
 async function responsesTurn(cfg: AiConfig, model: string, req: TurnRequest, token: string, subscription: boolean): Promise<TurnResult> {
   if (!model) throw new AiError(subscription ? 'Bitte in den Einstellungen ein ChatGPT-Modell auswählen.' : 'Kein Modell konfiguriert.', 'config');
   if (!token) throw new AiError(subscription ? 'Bitte zuerst mit ChatGPT anmelden.' : 'Kein API-Schlüssel hinterlegt.', 'config');
-  const client = new OpenAI({ apiKey: token, baseURL: 'https://api.openai.com/v1', dangerouslyAllowBrowser: !!cfg.browser, maxRetries: subscription ? 0 : 2 });
+  const client = new OpenAI({ apiKey: token, baseURL: 'https://api.openai.com/v1', dangerouslyAllowBrowser: !!cfg.browser, maxRetries: subscription ? 0 : 2, ...(cfg.fetch ? { fetch: cfg.fetch } : {}) });
   const input: unknown[] = [];
   for (const m of req.messages) {
     if (m.role === 'user') {
@@ -313,7 +315,7 @@ async function responsesTurn(cfg: AiConfig, model: string, req: TurnRequest, tok
 
 /** Modelle, die das angemeldete ChatGPT-Konto nutzen darf (visibility == "list", slug = Modell-ID). */
 export async function listChatGptModels(accessToken: string, fetchFn: typeof fetch = fetch): Promise<{ id: string; name: string }[]> {
-  const r = await fetchFn('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${accessToken}` } });
+  const r = await fetchFn('https://api.openai.com/v1/models', { headers: { Authorization: `Bearer ${accessToken}` } }).catch(() => { throw new AiError('Keine Verbindung zu OpenAI. Bitte Internet prüfen und „Modelle neu laden“ tippen.', 'network'); });
   if (!r.ok) throw new AiError(`Modellliste konnte nicht geladen werden (${r.status}).`, r.status === 401 ? 'auth' : 'provider');
   const j = (await r.json()) as { models?: Record<string, unknown>[]; data?: Record<string, unknown>[] };
   return (j.models ?? j.data ?? [])

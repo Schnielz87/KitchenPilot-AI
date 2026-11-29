@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('kitchenpilotDesktop', {
   saveFile: (name, data) => ipcRenderer.invoke('file:save', String(name), data),
   toggleFullscreen: () => ipcRenderer.send('window:fullscreen'),
   openChatWindow: () => ipcRenderer.send('window:chat'),
+  netFetch: (req) => ipcRenderer.invoke('net:fetch', req),
   chatgpt: {
     status: () => ipcRenderer.invoke('chatgpt:status'),
     signIn: () => ipcRenderer.invoke('chatgpt:signIn'),

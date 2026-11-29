@@ -118,6 +118,15 @@ ipcMain.handle('chatgpt:signOut', () => chatgpt.signOut());
 ipcMain.handle('chatgpt:welcome', () => chatgpt.markWelcomeShown());
 ipcMain.handle('chatgpt:token', async () => { try { return { ok: true, token: await chatgpt.accessToken() }; } catch (e) { return { ok: false, error: e.message }; } });
 
+// ------------------------------------------------------------------ KI-Anfragen über den Hauptprozess (keine CORS-Sperren)
+const NET_HOSTS = new Set(['api.openai.com', 'api.anthropic.com', 'generativelanguage.googleapis.com']);
+ipcMain.handle('net:fetch', async (_e, req) => {
+  const u = new URL(String(req?.url ?? ''));
+  if (u.protocol !== 'https:' || !NET_HOSTS.has(u.hostname)) throw new Error('Ziel nicht erlaubt.');
+  const r = await net.fetch(u.toString(), { method: String(req.method ?? 'GET'), headers: req.headers ?? {}, body: req.body ?? undefined });
+  return { status: r.status, headers: Object.fromEntries(r.headers.entries()), body: await r.text() };
+});
+
 // ------------------------------------------------------------------ Dateien, Fenster
 ipcMain.handle('file:save', async (e, name, data) => {
   const win = BrowserWindow.fromWebContents(e.sender);

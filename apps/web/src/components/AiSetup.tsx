@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { CHATGPT_USAGE_URL, listChatGptModels, listModels } from '@kitchenpilot/core';
 import { keyName } from '../lib/ai';
-import { chatgptBridge, secretStore, type ChatGptStatus } from '../lib/platform';
+import { chatgptBridge, nativeFetch, secretStore, type ChatGptStatus } from '../lib/platform';
 import { setSettings, useStore } from '../lib/store';
 
 type Choice = 'chatgpt' | 'anthropic' | 'openai' | 'none';
@@ -41,8 +41,8 @@ export function AiSetupCard({ compact }: { compact?: boolean }) {
     setLoading(true); setMsg(null);
     try {
       let list: { id: string; name: string }[] = [];
-      if (choice === 'chatgpt' && bridge) list = await listChatGptModels(await bridge.accessToken());
-      else if (choice === 'anthropic' || choice === 'openai') list = await listModels(choice, (await store.get(keyName(choice))) ?? '');
+      if (choice === 'chatgpt' && bridge) list = await listChatGptModels(await bridge.accessToken(), nativeFetch());
+      else if (choice === 'anthropic' || choice === 'openai') list = await listModels(choice, (await store.get(keyName(choice))) ?? '', nativeFetch());
       setModels(list);
       if (!list.length) setMsg('Keine passenden Modelle gefunden.');
       else if (!model || !list.some((m) => m.id === model)) setModel(list[0].id);
