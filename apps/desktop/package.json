@@ -14,7 +14,7 @@
     "dist:win": "npm run copy-web && npm run bundle && electron-builder --win --publish never"
   },
   "devDependencies": {
-    "electron": "^45.5.0",
+    "electron": "45.5.0",
     "electron-builder": "^26.18.0",
     "@noble/ed25519": "^2.2.3",
     "@noble/hashes": "^1.7.1",
@@ -64,7 +64,8 @@
         "repo": "KitchenPilot-AI",
         "releaseType": "prerelease"
       }
-    ]
+    ],
+    "electronVersion": "45.5.0"
   },
   "kitchenpilot": {
     "updatePublicKey": ""
