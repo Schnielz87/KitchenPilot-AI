@@ -23,6 +23,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 - KI-Schnittstelle: OpenAI Responses-API (API-Schlüssel und ChatGPT-Abo), Websuche mit Quellen für OpenAI und Anthropic.
 - Automatische Händler-Recherche: KI-Websuche je Händler-Domain (IKEA, XXXLutz, Höffner, mömax, ROLLER, OBI, Möbel Martin) für Schränke, Geräte, Arbeitsplatte, Leistungen; nur belegte Links, offene Positionen statt 0 €, Prüfung durch Nutzer, Preisverlauf.
 ### Behoben
+- Android-Update meldete „Signatur der Prüfsummen ungültig“, obwohl die Signatur korrekt war: Prüfdateien wurden beim Herunterladen als Text umkodiert. Jetzt byte-genaues Laden.
 - Nach der ChatGPT-Anmeldung schlug „Modelle laden“ mit „Failed to fetch“ fehl (Browser-Sperre in der Android-WebView). KI-Anfragen laufen jetzt nativ (Android: native HTTP-Schicht, Windows: Hauptprozess) – wie in der Mathe-/Englisch-App.
 - Nach Neuinstallation waren Raum, Küchenplanung, Kosten und KI-Berater ohne Funktion (kein Projekt vorhanden). Jetzt wird beim ersten Start automatisch „Meine Küche“ angelegt; Navigationsknöpfe öffnen immer ihren Bereich.
 - Startseite zeigte „ChatGPT“ ohne Verbindung. Jetzt: „KI nicht verbunden“ und die Verbindungskarte („Continue with ChatGPT“) direkt auf der Startseite.

@@ -6,6 +6,22 @@ import { getState, setSettings } from './store';
 
 export interface UpdateStatus { installed: string; latest: ReleaseInfo | null; available: boolean; checkedAt: string; error?: string }
 
+/** Release-Datei byte-genau laden (Android: als Binärdaten über die native HTTP-Schicht, dann UTF-8). */
+async function getFileText(url: string): Promise<string> {
+  if (platform() === 'android') {
+    const r = await CapacitorHttp.get({ url, responseType: 'arraybuffer', headers: { Accept: 'application/octet-stream' } });
+    if (r.status >= 400) throw new Error(`HTTP ${r.status}`);
+    if (typeof r.data !== 'string') throw new Error('Unerwartetes Download-Format.');
+    const bin = atob(r.data.replace(/\s/g, ''));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder('utf-8').decode(bytes);
+  }
+  const r = await fetch(url, { headers: { Accept: 'application/octet-stream' } });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return new TextDecoder('utf-8').decode(new Uint8Array(await r.arrayBuffer()));
+}
+
 async function getText(url: string): Promise<string> {
   if (platform() === 'android') {
     const r = await CapacitorHttp.get({ url, responseType: 'text', headers: { Accept: 'application/vnd.github+json' } });
@@ -35,8 +51,8 @@ export async function installAndroid(rel: ReleaseInfo, onProgress: (p: number) =
   const sums = rel.assets.find((a) => a.name === ASSET_NAMES.sums);
   const sig = rel.assets.find((a) => a.name === ASSET_NAMES.sig);
   if (!apk || !sums) throw new Error('Release enthält keine APK oder Prüfsummen.');
-  const sumsText = await getText(sums.url);
-  const sigText = sig ? await getText(sig.url) : null;
+  const sumsText = await getFileText(sums.url);
+  const sigText = sig ? (await getFileText(sig.url)).trim() : null;
   const allowed = await KpUpdater.canInstall();
   if (!allowed.allowed) { await KpUpdater.openInstallSettings(); return 'Bitte erlauben Sie KitchenPilot AI die Installation von Updates und starten Sie das Update erneut.'; }
   const l = await KpUpdater.addListener('progress', (e) => onProgress(e.percent));
