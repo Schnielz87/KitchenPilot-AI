@@ -7,6 +7,7 @@
 - **Aktuell in Bearbeitung:** #069 Gerätetests, #017 Hosting (wartet auf Freigabe). CI/CD (#008) erfolgreich getestet.
 
 ## Offene Aufgaben (Priorität)
+0. Fotoerfassung (#078) mit echter Küche und ChatGPT testen (Genauigkeit der Schätzungen).
 0. „Mit ChatGPT anmelden“ (#075) und Händler-Recherche (#076) mit echtem ChatGPT-Konto auf Android und Windows testen.
 1. Entwürfe v0.1.2-alpha und v0.1.3-alpha (aus abgebrochenen Läufen) können gelöscht werden.
 2. Auftraggeber: Schlüssel per Workflow „Einmalig: Schlüssel einrichten“ (INSTALLATION.md, 3 Schritte im Browser), Server-Hosting entscheiden.

@@ -376,7 +376,15 @@ export interface Project {
   /** Projekt enthält ausdrücklich gekennzeichnete Demodaten. */
   demo?: boolean;
   /** Fortschritt des Planungsassistenten (beantwortete/übersprungene Fragen). */
-  interview?: { done: string[] };
+  interview?: {
+    done: string[];
+    /** Wie der Raum erfasst wird: per Fotos (KI schätzt) oder selbst eintragen. */
+    method?: 'photos' | 'manual';
+    /** Fragen, deren Antwort aus Fotos geschätzt wurde (gelb, bitte prüfen). */
+    fromPhotos?: string[];
+    /** Hinweise der Fotoauswertung (z. B. „Wand D nicht sichtbar“). */
+    photoNotes?: string[];
+  };
 }
 
 export interface ProjectSettings {

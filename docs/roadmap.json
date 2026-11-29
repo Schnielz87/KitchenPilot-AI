@@ -1489,6 +1489,26 @@
    "acceptance": "Nutzer erhält ohne Hilfe eine Vorschau; Gerätetest",
    "tests": "Unit (Ablauf, Zurück, bedingte Fragen, Vorschau ohne kritische Fehler); Browser-Durchlauf",
    "state": "umgesetzt"
+  },
+  {
+   "nr": 78,
+   "title": "Raumerfassung per Fotos im Planungsassistenten",
+   "phase": 4,
+   "status": "Teilweise getestet",
+   "goal": "Raum mit wenigen Fotos statt vieler Messfragen erfassen",
+   "description": "Wahl Fotos/Selbst eintragen; geführte Aufnahme je Wand (A–D) mit Zuordnung per Buchstabe; optionales Referenzmaß; gemeinsame Vision-Auswertung (JSON), robuste Prüfung; Übernahme über die Assistentenfragen als KI-Schätzung (gelb, nie bestätigt), gemessene Referenz bleibt bestätigt; Prüfseite; nur Fehlendes wird nachgefragt.",
+   "depends": [
+    77,
+    75
+   ],
+   "resources": "–",
+   "external": "ChatGPT-Konto oder KI-Schlüssel",
+   "risks": "Schätzgenauigkeit hängt von Fotos und Referenzmaß ab; vor Bestellung nachmessen",
+   "cost": "KI-Nutzung",
+   "effort": "2 PT",
+   "acceptance": "Nutzer erhält aus 4 Fotos eine Vorschau; Gerätetest mit echter Küche",
+   "tests": "Unit (Parser, Übernahme als Schätzung, Referenz bestätigt, Nachfragen, Abbruch); Browser-Durchlauf mit KI-Attrappe",
+   "state": "umgesetzt"
   }
  ]
 }

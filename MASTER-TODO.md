@@ -51,7 +51,7 @@
 - [ ] **#067 Update-Funktion Android/Windows** – umgesetzt. Abnahme: Test 16 grün; Update Alpha n → n+1 auf Gerät
 - [ ] **#071 Benutzerhandbuch & FAQ** – umgesetzt. Abnahme: Alle Pflichtthemen §46 enthalten
 
-## Teilweise getestet (18)
+## Teilweise getestet (19)
 
 - [ ] **#004 Benutzerverwaltung (E-Mail/Passwort)** – Server fertig; UI vorhanden, E2E offen. Abnahme: Server-Tests grün; UI-Ende-zu-Ende auf Gerät
 - [ ] **#006 Projektverwaltung** – umgesetzt. Abnahme: Projekt anlegen/öffnen/löschen/importieren; Schritt wird gemerkt
@@ -71,6 +71,7 @@
 - [ ] **#075 Mit ChatGPT anmelden (ChatGPT-Abo)** – umgesetzt; Ablauf mit nachgebautem Server getestet. Abnahme: Anmeldung, Modellwahl, Berater-Antwort mit echtem Konto auf Android und Windows
 - [ ] **#076 Automatische Händler-Webrecherche** – umgesetzt; mit Attrappen getestet. Abnahme: Für 3 Händler vollständige oder nachvollziehbar teilweise Angebote mit Links
 - [ ] **#077 Planungsassistent (geführtes Beratungsgespräch)** – umgesetzt. Abnahme: Nutzer erhält ohne Hilfe eine Vorschau; Gerätetest
+- [ ] **#078 Raumerfassung per Fotos im Planungsassistenten** – umgesetzt. Abnahme: Nutzer erhält aus 4 Fotos eine Vorschau; Gerätetest mit echter Küche
 
 ## Optional (5)
 

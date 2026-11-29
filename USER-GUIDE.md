@@ -22,6 +22,18 @@ Beim Öffnen der App startet der **Planungsassistent**. Er stellt Ihnen – wie 
 
 Danach plant KitchenPilot automatisch drei **Küchenvorschauen** mit 3D-Ansicht, Grundriss und grober Kostenschätzung.
 
+### Raum per Fotos erfassen (schnellster Weg)
+Nach der Raumform fragt der Assistent: **„Mit Fotos“** oder **„Selbst eintragen“**. Für Fotos muss ChatGPT verbunden sein (der Assistent zeigt Ihnen, wie).
+1. Der Assistent sagt Ihnen, welche Wand dran ist, z. B. **„Als Nächstes: Wand A – Küchenwand. Stellen Sie sich an die gegenüberliegende Wand (C).“** Die Wand ist in der Skizze markiert.
+2. Tippen Sie bei der Wand auf **„📷 Wand A fotografieren“** und machen Sie ein Foto (oder wählen Sie eins aus der Galerie). Die ganze Wand sollte von Ecke zu Ecke zu sehen sein, mit Boden und Decke.
+3. Jedes Foto bekommt so automatisch seinen Buchstaben (A, B, C, D). Haben Sie ein Foto der falschen Wand zugeordnet, tippen Sie unter dem Foto einfach auf den richtigen Buchstaben. Mit **×** entfernen Sie ein Foto.
+4. **Empfohlen:** Messen Sie Wand A einmal mit dem Zollstock und tragen Sie die Länge ein. Ein einziges echtes Maß macht alle Schätzungen deutlich genauer.
+5. Tippen Sie auf **„Fotos auswerten“**. Die KI erkennt Wandlängen, Raumhöhe, Tür, Fenster, Wasser- und Herdanschluss sowie Heizkörper.
+6. Auf der Seite **„Das habe ich auf Ihren Fotos erkannt“** sehen Sie alles in der Skizze. Geschätzte Werte tragen ein **≈** und sind gelb markiert. Tippen Sie auf einen Eintrag, um ihn zu korrigieren, oder auf **„Passt so – weiter“**.
+7. Was auf den Fotos nicht zu erkennen war, fragt der Assistent danach noch einzeln ab.
+
+**Wichtig:** Geschätzte Maße reichen für die Vorschau und den Kostenrahmen. Vor einer Bestellung messen Sie bitte die wichtigen Maße nach – die App gibt eine Planung erst als „bestellbereit“ frei, wenn die Maße bestätigt sind. Wer ein Maß selbst eingibt, bestätigt es damit.
+
 ### Messen leicht gemacht
 - Maße geben Sie in **Zentimetern** ein.
 - **Wand A** ist die Wand, an der Ihre Küche hauptsächlich stehen soll. B ist rechts davon, C gegenüber, D links.

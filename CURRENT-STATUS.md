@@ -25,6 +25,7 @@ Web-App/PWA läuft fehlerfrei im Browser; Android-Projekt baut lokal; Release v0
 \* erfordert gehosteten Server · \*\* erfordert Signatur-Secrets
 
 ## Neu
+- **Raum per Fotos erfassen** (Planungsassistent): Wand A–D fotografieren, KI schätzt Maße, Tür, Fenster, Anschlüsse (gelb ≈), Prüfseite – mit KI-Attrappe getestet, Test mit echter Küche steht aus.
 - **Mit ChatGPT anmelden** (Android/Windows) und **automatische Händler-Recherche** (IKEA, XXXLutz, Höffner, mömax, ROLLER, OBI, Möbel Martin) – umgesetzt und mit Attrappen getestet; Test mit echtem ChatGPT-Konto steht aus.
 
 ## Blockaden (Zugangsdaten/Entscheidungen des Auftraggebers)

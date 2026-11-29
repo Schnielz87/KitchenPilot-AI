@@ -10,6 +10,7 @@ import { MODULE_DEFAULTS, MODULE_LABELS } from './catalog';
 import type { ApplianceCategory, LayoutType, Module, Project, StyleId, Variant, Wishes } from './model';
 import { planStandardVariants } from './planner';
 import { rectangularRoom } from './project';
+import { applyPhotoSurvey, type PhotoSurveyAnswer } from './photosurvey';
 
 export type Phase = 'raum' | 'bedarf' | 'gestaltung';
 export const PHASE_LABEL: Record<Phase, string> = { raum: 'Ihr Raum heute', bedarf: 'Ihr Bedarf', gestaltung: 'Ihre neue Küche' };
@@ -24,7 +25,7 @@ export interface Question {
   phase: Phase;
   title: string;
   help?: string;
-  kind: 'cm' | 'number' | 'choice' | 'multi' | 'form';
+  kind: 'cm' | 'number' | 'choice' | 'multi' | 'form' | 'photos' | 'photocheck';
   unit?: string;
   min?: number;
   max?: number;
@@ -45,10 +46,11 @@ export const WALLS: Option[] = [
   { value: 'w3', label: 'C', hint: 'gegenüber' }, { value: 'w4', label: 'D', hint: 'links' },
 ];
 
-const cm = (v: unknown) => manualMeasure(Math.round(Number(v) * 10));
+export const cm = (v: unknown) => manualMeasure(Math.round(Number(v) * 10));
 const toCm = (mm: number | null | undefined) => (mm === null || mm === undefined ? undefined : Math.round(mm / 10));
 const W = (p: Project, wishes: Partial<Wishes>): Project => ({ ...p, wishes: { ...p.wishes, ...wishes } });
-const isRect = (p: Project) => p.room.walls.length === 4 && p.room.walls.every((w) => Math.abs(w.turnDeg - 90) < 1);
+const withInterview = (p: Project, x: Partial<NonNullable<Project['interview']>>): Project => ({ ...p, interview: { done: p.interview?.done ?? [], ...p.interview, ...x } });
+export const isRect = (p: Project) => p.room.walls.length === 4 && p.room.walls.every((w) => Math.abs(w.turnDeg - 90) < 1);
 const hasAppl = (p: Project, c: ApplianceCategory) => (p.wishes.appliances.length ? p.wishes.appliances : DEFAULT_APPL).includes(c);
 const DEFAULT_APPL: ApplianceCategory[] = ['sink', 'dishwasher', 'cooktop', 'oven', 'fridge', 'hood'];
 const BRANDS = ['Miele', 'Siemens', 'Bosch', 'Neff', 'AEG', 'Samsung', 'LG', 'Bauknecht', 'Beko', 'Gorenje', 'Liebherr'];
@@ -109,6 +111,30 @@ export const QUESTIONS: Question[] = [
     options: [{ value: 'rect', label: 'Rechteckig', hint: 'vier gerade Wände' }, { value: 'other', label: 'Andere Form', hint: 'L-Raum, Vorsprünge, Schrägen' }],
     value: (p) => (p.room.walls.length === 0 ? undefined : isRect(p) ? 'rect' : 'other'),
     apply: (p, a) => (a === 'rect' && !isRect(p) ? { ...p, room: { ...rectangularRoom(), openings: [], connections: p.room.connections, obstacles: [], existing: p.room.existing, heightMm: p.room.heightMm } } : p),
+  },
+  {
+    id: 'room.method', phase: 'raum', kind: 'choice', title: 'Wie möchten Sie Ihren Raum erfassen?',
+    help: 'Mit Fotos geht es am schnellsten: Die KI erkennt Fenster, Tür, Anschlüsse und schätzt die Maße. Geschätzte Werte sind gelb markiert und werden vor einer Bestellung noch einmal nachgemessen.',
+    relevant: isRect,
+    options: [
+      { value: 'photos', label: '📷 Mit Fotos', hint: 'jede Wand einmal fotografieren – die KI trägt alles ein (ChatGPT nötig)' },
+      { value: 'manual', label: '✏️ Selbst eintragen', hint: 'Maße mit dem Zollstock messen und eingeben' },
+    ],
+    value: (p) => p.interview?.method,
+    apply: (p, a) => withInterview(p, { method: a === 'photos' ? 'photos' : 'manual' }),
+  },
+  {
+    id: 'room.photos', phase: 'raum', kind: 'photos', title: 'Fotografieren Sie Ihre Küche',
+    help: 'Stellen Sie sich jeweils an die gegenüberliegende Wand und fotografieren Sie die Wand ganz – von Ecke zu Ecke, mit Boden und Decke.',
+    noneLabel: 'Doch lieber selbst eintragen',
+    relevant: (p) => isRect(p) && p.interview?.method === 'photos',
+    apply: (p, a) => (a && typeof a === 'object' && !Array.isArray(a) ? applyPhotoSurvey(p, a as unknown as PhotoSurveyAnswer) : withInterview(p, { method: 'manual' })),
+  },
+  {
+    id: 'room.photoCheck', phase: 'raum', kind: 'photocheck', title: 'Das habe ich auf Ihren Fotos erkannt',
+    help: 'Bitte prüfen Sie kurz. Geschätzte Werte sind gelb (≈). Tippen Sie auf einen Eintrag, um ihn zu korrigieren.',
+    relevant: (p) => (p.interview?.fromPhotos?.length ?? 0) > 0,
+    apply: (p) => p,
   },
   {
     id: 'room.walls', phase: 'raum', kind: 'form', title: 'Wie lang sind die Wände?',
@@ -358,7 +384,9 @@ export function answer(p: Project, id: string, a: Answer): Project {
   if (!q) throw new Error(`Unbekannte Frage ${id}`);
   const next = q.apply(p, a);
   const done = [...new Set([...(next.interview?.done ?? []), id])];
-  return { ...next, interview: { done } };
+  // Selbst korrigiert → nicht mehr „aus Fotos geschätzt“ (außer bei der Fotoauswertung selbst)
+  const fromPhotos = id === 'room.photos' ? next.interview?.fromPhotos : next.interview?.fromPhotos?.filter((x) => x !== id);
+  return withInterview(next, { done, fromPhotos });
 }
 
 /** Einen Schritt zurück: die zuletzt beantwortete Frage wieder öffnen. */

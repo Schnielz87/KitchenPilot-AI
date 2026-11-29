@@ -3,7 +3,7 @@
 > Erzeugt aus `docs/roadmap.json` (`npm run docs:roadmap`). Statuskategorien: Offen, Geplant, In Bearbeitung, Implementiert, Teilweise getestet, Erfolgreich getestet, Abgenommen, Blockiert, Optional.
 > „Abgenommen“ vergibt ausschließlich der Auftraggeber.
 
-**Stand:** Erfolgreich getestet: 17 · Implementiert: 21 · Teilweise getestet: 18 · Blockiert: 3 · Offen: 12 · Geplant: 1 · Optional: 5 (gesamt 77)
+**Stand:** Erfolgreich getestet: 17 · Implementiert: 21 · Teilweise getestet: 19 · Blockiert: 3 · Offen: 12 · Geplant: 1 · Optional: 5 (gesamt 78)
 
 ## Übersicht
 
@@ -86,6 +86,7 @@
 | #075 | Mit ChatGPT anmelden (ChatGPT-Abo) | 5 KI-Küchendesigner | Teilweise getestet |
 | #076 | Automatische Händler-Webrecherche | 6 Anbieter und Produkte | Teilweise getestet |
 | #077 | Planungsassistent (geführtes Beratungsgespräch) | 4 Küchenplanung | Teilweise getestet |
+| #078 | Raumerfassung per Fotos im Planungsassistenten | 4 Küchenplanung | Teilweise getestet |
 
 ## Phase 1: Fundament
 
@@ -633,6 +634,21 @@
 - **Geschätzter Aufwand:** 3 PT
 - **Abnahmekriterien:** Nutzer erhält ohne Hilfe eine Vorschau; Gerätetest
 - **Testanforderungen:** Unit (Ablauf, Zurück, bedingte Fragen, Vorschau ohne kritische Fehler); Browser-Durchlauf
+- **Aktueller Stand:** umgesetzt
+
+### Master #078: Raumerfassung per Fotos im Planungsassistenten
+
+- **Status:** Teilweise getestet
+- **Zielsetzung:** Raum mit wenigen Fotos statt vieler Messfragen erfassen
+- **Beschreibung:** Wahl Fotos/Selbst eintragen; geführte Aufnahme je Wand (A–D) mit Zuordnung per Buchstabe; optionales Referenzmaß; gemeinsame Vision-Auswertung (JSON), robuste Prüfung; Übernahme über die Assistentenfragen als KI-Schätzung (gelb, nie bestätigt), gemessene Referenz bleibt bestätigt; Prüfseite; nur Fehlendes wird nachgefragt.
+- **Abhängigkeiten:** #077, #075
+- **Benötigte Ressourcen:** –
+- **Externe Schnittstellen:** ChatGPT-Konto oder KI-Schlüssel
+- **Technische Risiken:** Schätzgenauigkeit hängt von Fotos und Referenzmaß ab; vor Bestellung nachmessen
+- **Kostenauswirkungen:** KI-Nutzung
+- **Geschätzter Aufwand:** 2 PT
+- **Abnahmekriterien:** Nutzer erhält aus 4 Fotos eine Vorschau; Gerätetest mit echter Küche
+- **Testanforderungen:** Unit (Parser, Übernahme als Schätzung, Referenz bestätigt, Nachfragen, Abbruch); Browser-Durchlauf mit KI-Attrappe
 - **Aktueller Stand:** umgesetzt
 
 ## Phase 5: KI-Küchendesigner

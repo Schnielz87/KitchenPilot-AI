@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { answer, canPlan, checkVariant, createProject, nextQuestion, planPreview, previousQuestion, progress, type Answer } from '../src';
 
 const ANSWERS: Record<string, Answer> = {
-  'room.shape': 'rect', 'room.walls': { w1: 360, w2: 300 }, 'room.height': 250,
+  'room.shape': 'rect', 'room.method': 'manual', 'room.walls': { w1: 360, w2: 300 }, 'room.height': 250,
   'room.door': { wall: 'w4', offset: 180, width: 90, inward: true },
   'room.window': { wall: 'w3', offset: 120, width: 120, sill: 100 }, 'room.window2': null,
   'room.water': { wall: 'w1', offset: 150 }, 'room.stove': { wall: 'w1', offset: 280 }, 'room.radiator': null, 'room.reuse': [],
@@ -50,7 +50,7 @@ describe('Planungsassistent', () => {
 
   it('„Zurück“ öffnet die vorige Frage, Antworten werden ersetzt statt angehäuft', () => {
     let p = createProject('Test');
-    for (const id of ['room.shape', 'room.walls', 'room.height', 'room.door']) p = answer(p, id, ANSWERS[id]);
+    for (const id of ['room.shape', 'room.method', 'room.walls', 'room.height', 'room.door']) p = answer(p, id, ANSWERS[id]);
     expect(previousQuestion(p, nextQuestion(p)!.id)!.id).toBe('room.door');
     p = answer(p, 'room.door', { wall: 'w2', offset: 50, width: 80, inward: false });
     expect(p.room.openings.filter((o) => o.kind === 'door')).toHaveLength(1);

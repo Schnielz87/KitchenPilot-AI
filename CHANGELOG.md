@@ -4,6 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 
 ## [Unveröffentlicht] – 0.1.x-alpha
 ### Hinzugefügt
+- Raumerfassung per Fotos im Planungsassistenten: geführte Aufnahme Wand A–D (Fotos automatisch der Wand zugeordnet, umsortierbar), optional ein gemessenes Referenzmaß, gemeinsame KI-Auswertung aller Fotos, Ergebnis als gelbe Schätzungen in Skizze und Fragen, Prüfseite; nur Fehlendes wird danach noch gefragt.
 - Planungsassistent: maßstabsgetreue, antippbare Raumskizze mit Live-Vorschau von Tür, Fenstern und Anschlüssen; alle vier Wandlängen auf einer Seite; bis zu zwei Fenster. Untere Texte auf dem Handy nicht mehr von der Menüleiste verdeckt.
 - Monorepo mit Kern-Bibliothek, Web-App/PWA, Android-Projekt (Capacitor), Windows-Anwendung (Electron), Server.
 - Datenmodell mit Maß-Vertrauensstufen, Raumgeometrie, regelbasierter Planer (einzeilig, L, U, zweizeilig, Insel).

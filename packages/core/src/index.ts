@@ -22,3 +22,4 @@ export * from './ai/advisor';
 export * from './analysis';
 export * from './research';
 export * from './interview';
+export * from './photosurvey';
