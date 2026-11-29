@@ -1,0 +1,62 @@
+{
+  "project": "KitchenPilot AI",
+  "repository": "Schnielz87/KitchenPilot-AI",
+  "branch": "develop",
+  "version": "0.1.x-alpha",
+  "schemaVersion": 1,
+  "updated": "2026-11-29",
+  "phase": "Phase 1–2 (Fundament, plattformübergreifende Basis); Teile von 3–7 umgesetzt",
+  "lastCompletedMaster": "#053 Projektarchiv & Backups (erfolgreich getestet)",
+  "currentMaster": [
+    "#008 CI/CD-Grundlage",
+    "#016 Erste installierbare Testversionen"
+  ],
+  "roadmapStatus": {
+    "Erfolgreich getestet": 16,
+    "Implementiert": 23,
+    "Teilweise getestet": 12,
+    "Blockiert": 3,
+    "In Bearbeitung": 2,
+    "Offen": 12,
+    "Geplant": 1,
+    "Optional": 5
+  },
+  "tests": {
+    "core": {
+      "count": 29,
+      "passed": 29
+    },
+    "server": {
+      "count": 14,
+      "passed": 14
+    },
+    "acceptanceScenarios": "17/17 automatisiert grün (9, 12 zusätzlich Gerätetest offen)"
+  },
+  "blockers": [
+    "Server-Hosting (#017)",
+    "Signatur-Secrets",
+    "KI-API-Schlüssel",
+    "Händlerverträge (#045)",
+    "OAuth Google/Apple (#005)",
+    "Windows-Code-Signierung (#072)"
+  ],
+  "requiredSecrets": [
+    "UPDATE_SIGNING_KEY",
+    "ANDROID_KEYSTORE_BASE64",
+    "ANDROID_KEYSTORE_PASSWORD",
+    "ANDROID_KEY_ALIAS",
+    "ANDROID_KEY_PASSWORD"
+  ],
+  "requiredVariables": [
+    "UPDATE_PUBLIC_KEY",
+    "DEFAULT_SERVER_URL"
+  ],
+  "nextSteps": [
+    "Ersten CI-Lauf prüfen und Fehler beheben",
+    "Secrets einrichten",
+    "Server hosten",
+    "AR-Machbarkeitsprüfung #025",
+    "Medien-Synchronisierung #020",
+    "Gerätetests #069"
+  ]
+}

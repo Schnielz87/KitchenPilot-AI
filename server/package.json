@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "node dist/server.mjs",
-    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/server.mjs --packages=external",
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/server.mjs --external:fastify --external:@fastify/cors --external:@fastify/rate-limit --external:nodemailer --external:@anthropic-ai/sdk --external:openai --external:zod --external:@noble/hashes --external:@noble/ed25519",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },

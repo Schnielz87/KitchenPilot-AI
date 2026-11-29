@@ -1,0 +1,1435 @@
+{
+ "phases": {
+  "1": "Fundament",
+  "2": "Plattformübergreifende Basis",
+  "3": "Raumerfassung",
+  "4": "Küchenplanung",
+  "5": "KI-Küchendesigner",
+  "6": "Anbieter und Produkte",
+  "7": "Auswertung",
+  "8": "Erweiterte Funktionen",
+  "9": "Produktionsreife"
+ },
+ "items": [
+  {
+   "nr": 1,
+   "title": "Repository-Grundstruktur & Projektdokumentation",
+   "phase": 1,
+   "status": "Erfolgreich getestet",
+   "goal": "Einheitliche, fortsetzbare Projektbasis",
+   "description": "Monorepo (npm workspaces): packages/core, apps/web, apps/desktop, server, docs; Pflichtdokumente laut §37/§48.",
+   "depends": [],
+   "resources": "GitHub-Repo",
+   "external": "GitHub",
+   "risks": "Keine",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Alle Pflichtdateien vorhanden; Build/Tests laufen aus dem Repo",
+   "tests": "CI: npm ci, typecheck, test",
+   "state": "Struktur und Dokumente angelegt"
+  },
+  {
+   "nr": 2,
+   "title": "Architekturentscheidung",
+   "phase": 1,
+   "status": "Implementiert",
+   "goal": "Tragfähige, kostenarme Architektur",
+   "description": "TypeScript-Kern + React/Vite-Oberfläche für Web/PWA, Capacitor (Android) mit nativen Plugins, Electron (Windows), Fastify-Server mit SQLite (PostgreSQL vorbereitet). Begründung in ARCHITECTURE.md.",
+   "depends": [
+    1
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Capacitor-WebView-Leistung bei 3D; ARCore nur nativ",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "ADR dokumentiert, keine doppelte Geschäftslogik",
+   "tests": "Review",
+   "state": "ARCHITECTURE.md"
+  },
+  {
+   "nr": 3,
+   "title": "Datenmodell",
+   "phase": 1,
+   "status": "Erfolgreich getestet",
+   "goal": "Eine Datenbasis für alle Plattformen",
+   "description": "Projekt, Raum (Wände/Öffnungen/Anschlüsse/Hindernisse), Maße mit Vertrauensstufen, Varianten/Module, Produkte, Kosten, Angebote; Schema-Version + Migration.",
+   "depends": [
+    2
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Spätere Schemaänderungen → Migrationen nötig",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "DATA-MODEL.md; Archiv-Roundtrip verlustfrei",
+   "tests": "Unit (Test 12)",
+   "state": "packages/core/src/model.ts"
+  },
+  {
+   "nr": 4,
+   "title": "Benutzerverwaltung (E-Mail/Passwort)",
+   "phase": 1,
+   "status": "Teilweise getestet",
+   "goal": "Sichere Konten",
+   "description": "Registrierung, Login (scrypt), Passwort-Wiederherstellung per E-Mail-Link, Sitzungen/Geräteverwaltung, optionale TOTP-2FA, Rate-Limits, Audit-Log.",
+   "depends": [
+    3
+   ],
+   "resources": "SMTP-Zugang für E-Mails",
+   "external": "SMTP",
+   "risks": "Passwortangriffe → Rate-Limit, 2FA",
+   "cost": "SMTP ggf. 0–10 €/Monat",
+   "effort": "3 PT",
+   "acceptance": "Server-Tests grün; UI-Ende-zu-Ende auf Gerät",
+   "tests": "API-Tests (inject)",
+   "state": "Server fertig; UI vorhanden, E2E offen"
+  },
+  {
+   "nr": 5,
+   "title": "Google- und Apple-Anmeldung",
+   "phase": 1,
+   "status": "Blockiert",
+   "goal": "Komfort-Login",
+   "description": "OAuth/OIDC-Anbindung. Benötigt eigene OAuth-Client-IDs (Google Cloud, Apple Developer).",
+   "depends": [
+    4
+   ],
+   "resources": "OAuth-Clients",
+   "external": "Google, Apple",
+   "risks": "Apple Developer kostenpflichtig",
+   "cost": "Apple: 99 USD/Jahr",
+   "effort": "3 PT",
+   "acceptance": "Login mit beiden Anbietern",
+   "tests": "E2E",
+   "state": "Wartet auf Zugangsdaten des Auftraggebers"
+  },
+  {
+   "nr": 6,
+   "title": "Projektverwaltung",
+   "phase": 1,
+   "status": "Teilweise getestet",
+   "goal": "Mehrere Projekte je Nutzer, offline",
+   "description": "Lokale Projekte (IndexedDB), Autospeichern, Undo/Redo, Wiedereinstieg am letzten Schritt, Server-Projekte mit Revisionen.",
+   "depends": [
+    3,
+    4
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Speicherquoten im Browser",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "Projekt anlegen/öffnen/löschen/importieren; Schritt wird gemerkt",
+   "tests": "Browser-Smoke-Test",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 7,
+   "title": "Sicherheitskonzept",
+   "phase": 1,
+   "status": "Implementiert",
+   "goal": "DSGVO, Schutz von Wohnraumdaten",
+   "description": "Verschlüsselte Übertragung, Zugriffskontrolle je Projekt, Schlüsselablage (Keystore/DPAPI/Server-AES-GCM), Prompt-Injection-Regeln, Upload-Prüfung, Update-Signaturen.",
+   "depends": [
+    2
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Fehlkonfiguration beim Hosting",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "SECURITY.md; Tests 16/17 grün",
+   "tests": "Unit/API",
+   "state": "SECURITY.md"
+  },
+  {
+   "nr": 8,
+   "title": "CI/CD-Grundlage",
+   "phase": 1,
+   "status": "In Bearbeitung",
+   "goal": "Reproduzierbare Builds & Releases",
+   "description": "GitHub Actions: Tests, Typprüfung, Audit; Builds Web/Android/Windows; signierte Prüfsummen; Releases (develop=Alpha, main=stabil nach Freigabe).",
+   "depends": [
+    1
+   ],
+   "resources": "Secrets (Signatur)",
+   "external": "GitHub Actions",
+   "risks": "Windows-Build nur in CI prüfbar",
+   "cost": "GitHub Actions frei (öffentliches Repo)",
+   "effort": "2 PT",
+   "acceptance": "Erster grüner Lauf mit allen Release-Dateien",
+   "tests": "CI-Lauf",
+   "state": "Workflows angelegt, erster Lauf ausstehend"
+  },
+  {
+   "nr": 9,
+   "title": "Prüfung ChatGPT-Kontoverknüpfung",
+   "phase": 1,
+   "status": "Implementiert",
+   "goal": "Rechtssichere KI-Anbindung",
+   "description": "Ergebnis: keine allgemein für Drittanwendungen freigegebene ChatGPT-Konto-Verknüpfung bekannt; Nutzung über offizielle API-Schlüssel (OpenAI/Anthropic), getrennt vom App-Login.",
+   "depends": [],
+   "resources": "–",
+   "external": "OpenAI",
+   "risks": "Angebot kann sich ändern → regelmäßig prüfen",
+   "cost": "–",
+   "effort": "0,5 PT",
+   "acceptance": "Entscheidung dokumentiert",
+   "tests": "Review",
+   "state": "ARCHITECTURE.md §KI"
+  },
+  {
+   "nr": 10,
+   "title": "Webanwendung & PWA",
+   "phase": 2,
+   "status": "Teilweise getestet",
+   "goal": "Nutzung ohne Installation",
+   "description": "React/Vite, responsive (16-px-Rand, keine horizontale Scrollleiste), PWA-Manifest + Service Worker, hell/dunkel.",
+   "depends": [
+    2,
+    3
+   ],
+   "resources": "Webhosting (GitHub Pages)",
+   "external": "GitHub Pages",
+   "risks": "Pages muss im Repo aktiviert werden",
+   "cost": "0 €",
+   "effort": "5 PT",
+   "acceptance": "Alle Bereiche ohne Konsolenfehler; mobil nutzbar",
+   "tests": "Playwright-Smoke (Desktop+Mobil)",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 11,
+   "title": "Android-App (APK)",
+   "phase": 2,
+   "status": "Implementiert",
+   "goal": "Native Android-App",
+   "description": "Capacitor 8 mit eigenen Plugins: Keystore-Ablage, Update-Installer (SHA-256), ARCore/Tiefensensor-Prüfung; Kamera/QR über WebView.",
+   "depends": [
+    10
+   ],
+   "resources": "Android-Signaturschlüssel",
+   "external": "Google Maven",
+   "risks": "Lokal Maven-429; Signatur-Secrets fehlen",
+   "cost": "0 € (Play Store einmalig 25 USD optional)",
+   "effort": "4 PT",
+   "acceptance": "Installierbare APK, startet, Kamera/QR funktionieren",
+   "tests": "CI-Build, Gerätetest",
+   "state": "Projekt angelegt; CI-Build ausstehend"
+  },
+  {
+   "nr": 12,
+   "title": "Windows-Anwendung (EXE)",
+   "phase": 2,
+   "status": "Implementiert",
+   "goal": "Desktop für große Monitore",
+   "description": "Electron 45 + NSIS-Installer, eigenes app://-Schema, CSP, DPAPI-Schlüsselablage, Vollbild, Tastenkürzel, separates Chatfenster, Speichern-Dialog.",
+   "depends": [
+    10
+   ],
+   "resources": "Windows-Runner",
+   "external": "GitHub Actions",
+   "risks": "Ohne Code-Signatur SmartScreen-Warnung",
+   "cost": "Zertifikat 200–600 €/Jahr optional",
+   "effort": "3 PT",
+   "acceptance": "Installer installiert, startet, Updates funktionieren",
+   "tests": "CI-Build, manueller Test",
+   "state": "angelegt; CI-Build ausstehend"
+  },
+  {
+   "nr": 13,
+   "title": "Server & gemeinsame Datenbasis",
+   "phase": 2,
+   "status": "Erfolgreich getestet",
+   "goal": "Eine Quelle für alle Geräte",
+   "description": "Fastify + SQLite (node:sqlite), Migrationen, Projekte mit Revisionen & Versionshistorie, Mitglieder/Rollen, Audit, DSGVO-Export/-Löschung.",
+   "depends": [
+    3,
+    4
+   ],
+   "resources": "Server/VPS",
+   "external": "–",
+   "risks": "Hosting fehlt noch",
+   "cost": "5–10 €/Monat (VPS)",
+   "effort": "4 PT",
+   "acceptance": "14 API-Tests grün",
+   "tests": "API-Tests",
+   "state": "server/"
+  },
+  {
+   "nr": 14,
+   "title": "Synchronisierung & Konflikterkennung",
+   "phase": 2,
+   "status": "Teilweise getestet",
+   "goal": "Kein unbemerkter Datenverlust",
+   "description": "Revisionen + 409 bei parallelen Änderungen; Konfliktkopie lokal; Auto-Sync bei Änderung und bei Wiederverbindung; Live-Benachrichtigung (SSE).",
+   "depends": [
+    13
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Echtzeit-Merge auf Feldebene noch nicht",
+   "cost": "0 €",
+   "effort": "3 PT",
+   "acceptance": "Test 11 grün; Gerätetest mit 2 Geräten",
+   "tests": "Unit+API, Gerätetest offen",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 15,
+   "title": "Kitchen Sync – QR-Kopplung",
+   "phase": 2,
+   "status": "Teilweise getestet",
+   "goal": "Smartphone → PC ohne Neueingabe",
+   "description": "PC zeigt QR (einmalig, 5 min, nur ID+Code), Handy gibt Projekt frei, PC erhält projektgebundenes Gerätetoken; alternativ Code/Link vom Handy; Widerruf.",
+   "depends": [
+    13
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Kamera-Rechte in WebView",
+   "cost": "0 €",
+   "effort": "3 PT",
+   "acceptance": "Tests 9/10 grün; Ende-zu-Ende Handy↔PC",
+   "tests": "API-Tests; Gerätetest offen",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 16,
+   "title": "Erste installierbare Testversionen",
+   "phase": 2,
+   "status": "In Bearbeitung",
+   "goal": "Frühe, prüfbare Versionen",
+   "description": "Alpha-Releases mit APK, Setup.exe, Web-ZIP, Server-ZIP, SHA256SUMS.",
+   "depends": [
+    8,
+    11,
+    12
+   ],
+   "resources": "Signatur-Secrets für Update-Fähigkeit",
+   "external": "GitHub Releases",
+   "risks": "Ohne Secrets nur Debug-Signatur",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Release mit allen Dateien vorhanden",
+   "tests": "CI",
+   "state": "ausstehend (erster Push)"
+  },
+  {
+   "nr": 17,
+   "title": "Server-Betrieb (Hosting, Domain, Backups)",
+   "phase": 2,
+   "status": "Offen",
+   "goal": "Produktiver Server",
+   "description": "Docker-Image vorhanden. Entscheidung über Hoster (z. B. Hetzner/IONOS/Netcup), Domain, TLS, tägliche Backups der SQLite-Datei.",
+   "depends": [
+    13
+   ],
+   "resources": "VPS, Domain",
+   "external": "Hoster",
+   "risks": "Kosten/Datenschutz (Serverstandort DE)",
+   "cost": "ca. 5–15 €/Monat",
+   "effort": "1 PT",
+   "acceptance": "Server öffentlich per HTTPS, Backups laufen",
+   "tests": "Health-Check",
+   "state": "Freigabe des Auftraggebers nötig"
+  },
+  {
+   "nr": 18,
+   "title": "Fotos, Video, Qualitätsprüfung",
+   "phase": 3,
+   "status": "Implementiert",
+   "goal": "Gute Aufnahmen",
+   "description": "Aufnahme je Wand, Video, Grundriss-/Skizzen-Upload; Verkleinerung; Schärfe/Helligkeit-Prüfung; Speicherung lokal.",
+   "depends": [
+    10
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Fotos noch nicht zum Server synchronisiert",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "Unscharfe/dunkle Fotos werden gemeldet",
+   "tests": "manuell",
+   "state": "umgesetzt; Medien-Sync offen (#020)"
+  },
+  {
+   "nr": 19,
+   "title": "Manuelle Bemaßung & Measure Confidence",
+   "phase": 3,
+   "status": "Erfolgreich getestet",
+   "goal": "Nachvollziehbare Maße",
+   "description": "Grün/Blau/Gelb/Rot, Methode, Datum, Quelle, Unsicherheit, Bestätigung; bestellrelevante Maße müssen bestätigt sein; unsichere Bereiche im Grundriss markiert.",
+   "depends": [
+    3
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "Tests 1/2 grün",
+   "tests": "Unit",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 20,
+   "title": "Medien-Synchronisierung (Fotos/Videos)",
+   "phase": 3,
+   "status": "Offen",
+   "goal": "Fotos auf allen Geräten",
+   "description": "Objektspeicher (Server-Dateien/S3-kompatibel) mit Größen-/Typprüfung, verschlüsselte Übertragung, Löschfristen.",
+   "depends": [
+    13,
+    18
+   ],
+   "resources": "Speicherplatz",
+   "external": "ggf. S3",
+   "risks": "Datenvolumen/Kosten",
+   "cost": "0–5 €/Monat",
+   "effort": "3 PT",
+   "acceptance": "Foto vom Handy erscheint am PC",
+   "tests": "API/E2E",
+   "state": "offen"
+  },
+  {
+   "nr": 21,
+   "title": "Referenzobjekt-Messung",
+   "phase": 3,
+   "status": "Implementiert",
+   "goal": "Weniger manuelle Messungen",
+   "description": "A4/Karte/Marker: Schätzung nur in derselben Ebene, Unsicherheit wächst mit Hebel; Ergebnis immer gelb.",
+   "depends": [
+    19
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Perspektivfehler",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Schätzung gelb, nicht bestellrelevant",
+   "tests": "Unit",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 22,
+   "title": "Intelligenter Scan-Assistent",
+   "phase": 3,
+   "status": "Implementiert",
+   "goal": "Gezielt fehlende Aufnahmen anfordern",
+   "description": "Deterministische Aufgabenliste (fehlende Wände/Anschlüsse/Maße), optional vorgelesen; KI-Hinweise zu fehlenden Perspektiven.",
+   "depends": [
+    18,
+    19
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Live-Kameraführung (AR) erst mit #026",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Liste reagiert auf Projektstand",
+   "tests": "manuell",
+   "state": "umgesetzt (ohne Live-Kamera-Overlay)"
+  },
+  {
+   "nr": 23,
+   "title": "KI-Bildanalyse",
+   "phase": 3,
+   "status": "Implementiert",
+   "goal": "Objekte/Anschlüsse erkennen",
+   "description": "Bild an Vision-Modell, Ausgabe als Hinweise und Schätzungen (nie bestätigt), Zwischenspeicher gegen Doppelaufrufe.",
+   "depends": [
+    36
+   ],
+   "resources": "API-Schlüssel",
+   "external": "OpenAI/Anthropic",
+   "risks": "Halluzinationen → nur Hinweise",
+   "cost": "nutzungsabhängig",
+   "effort": "1 PT",
+   "acceptance": "Analyse mit echtem Schlüssel",
+   "tests": "manuell mit Schlüssel",
+   "state": "umgesetzt, Live-Test offen"
+  },
+  {
+   "nr": 24,
+   "title": "Automatische Geräteprüfung",
+   "phase": 3,
+   "status": "Implementiert",
+   "goal": "Verfügbare Erfassungsverfahren",
+   "description": "Kamera, WebXR, ARCore-Verfügbarkeit, Tiefenkamera (Camera2), Bluetooth.",
+   "depends": [
+    11
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Anzeige auf Gerät korrekt",
+   "tests": "Gerätetest",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 25,
+   "title": "AR-Machbarkeitsprüfung (ARCore/Depth)",
+   "phase": 3,
+   "status": "Geplant",
+   "goal": "Risiko AR früh klären",
+   "description": "Prototyp: ARCore-Session, Ebenenerkennung, Punkt-zu-Punkt-Messung, Genauigkeitsvergleich mit Maßband auf 3 Geräten.",
+   "depends": [
+    11,
+    24
+   ],
+   "resources": "3 Testgeräte",
+   "external": "ARCore",
+   "risks": "Genauigkeit gerätespezifisch",
+   "cost": "0 €",
+   "effort": "3 PT",
+   "acceptance": "Messabweichung dokumentiert",
+   "tests": "Gerätetests",
+   "state": "geplant"
+  },
+  {
+   "nr": 26,
+   "title": "AR-gestützte Raumvermessung",
+   "phase": 3,
+   "status": "Offen",
+   "goal": "Maße mit Sensoren (blau)",
+   "description": "Natives ARCore-Modul (Kotlin), Wände/Ecken erfassen, Maße als 'sensor' mit Unsicherheit übernehmen; LiveScan-Übertragung.",
+   "depends": [
+    25
+   ],
+   "resources": "Testgeräte",
+   "external": "ARCore",
+   "risks": "hoher Aufwand",
+   "cost": "0 €",
+   "effort": "10 PT",
+   "acceptance": "Raum mit ≤ 2 % Abweichung auf unterstützten Geräten",
+   "tests": "Gerätetests",
+   "state": "offen"
+  },
+  {
+   "nr": 27,
+   "title": "Grundriss-/Skizzenimport mit Auswertung",
+   "phase": 3,
+   "status": "Offen",
+   "goal": "Raum aus Plan",
+   "description": "Upload vorhanden; KI-Auswertung zu Wandvorschlägen (geschätzt) mit Bestätigung.",
+   "depends": [
+    23
+   ],
+   "resources": "–",
+   "external": "KI",
+   "risks": "Maßstab unklar",
+   "cost": "nutzungsabhängig",
+   "effort": "2 PT",
+   "acceptance": "Vorschlag aus Plan, Nutzer bestätigt",
+   "tests": "manuell",
+   "state": "Upload umgesetzt"
+  },
+  {
+   "nr": 28,
+   "title": "Bluetooth-Laserentfernungsmesser",
+   "phase": 3,
+   "status": "Optional",
+   "goal": "Messwerte direkt übernehmen",
+   "description": "Web-Bluetooth/natives BLE für kompatible Geräte (Herstellerprotokolle prüfen).",
+   "depends": [
+    19
+   ],
+   "resources": "Testgerät",
+   "external": "Hersteller",
+   "risks": "Proprietäre Protokolle",
+   "cost": "Gerät 50–150 €",
+   "effort": "3 PT",
+   "acceptance": "Messwert erscheint als 'sensor'",
+   "tests": "Gerätetest",
+   "state": "optional"
+  },
+  {
+   "nr": 29,
+   "title": "Photogrammetrie / Video-Rekonstruktion",
+   "phase": 3,
+   "status": "Optional",
+   "goal": "Raum aus Video",
+   "description": "Prüfung serverseitiger Rekonstruktion (z. B. COLMAP) – hoher Rechenbedarf.",
+   "depends": [
+    20
+   ],
+   "resources": "GPU-Server",
+   "external": "–",
+   "risks": "Kosten/Genauigkeit",
+   "cost": "variabel",
+   "effort": "10+ PT",
+   "acceptance": "Machbarkeitsbericht",
+   "tests": "–",
+   "state": "optional"
+  },
+  {
+   "nr": 30,
+   "title": "Interaktiver 2D-Grundriss",
+   "phase": 4,
+   "status": "Teilweise getestet",
+   "goal": "Planen per Ziehen",
+   "description": "SVG auf gemeinsamer Geometrie, Ziehen entlang der Wand (10-mm-Raster), Öffnungsbereiche, Anschlüsse, Befunde farbig.",
+   "depends": [
+    3
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Touch-Feinbedienung",
+   "cost": "0 €",
+   "effort": "3 PT",
+   "acceptance": "Verschieben ändert dieselben Daten wie 3D",
+   "tests": "Browser-Smoke",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 31,
+   "title": "3D-Modell",
+   "phase": 4,
+   "status": "Teilweise getestet",
+   "goal": "Räumliche Vorstellung",
+   "description": "Three.js, maßstabsgetreu, Puppenhaus-Ansicht, Perspektiven, Tages-/Abendlicht, Auswahl per Klick.",
+   "depends": [
+    30
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Leistung auf schwachen Geräten",
+   "cost": "0 €",
+   "effort": "3 PT",
+   "acceptance": "Geometrie identisch zu 2D",
+   "tests": "Browser-Smoke",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 32,
+   "title": "Möbelbibliothek (generisch)",
+   "phase": 4,
+   "status": "Implementiert",
+   "goal": "Planbare Elemente",
+   "description": "Rastermaße für Unter-/Hänge-/Hochschränke, Geräte-Nischen, Passleisten (Normwerte, keine Produktangaben).",
+   "depends": [
+    3
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Herstellersysteme abweichend",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Alle Typen planbar",
+   "tests": "Unit",
+   "state": "catalog.ts"
+  },
+  {
+   "nr": 33,
+   "title": "Raumeditor",
+   "phase": 4,
+   "status": "Teilweise getestet",
+   "goal": "Raum ohne Fachwissen erfassen",
+   "description": "Wände (Winkel), Fenster/Türen (Anschlag), Anschlüsse (sichtbar/vermutet), Hindernisse, Bestand/Weiterverwendung.",
+   "depends": [
+    19
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Komplexe Grundrisse",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "Rechteck, L-Raum, Vorsprung erfassbar",
+   "tests": "manuell",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 34,
+   "title": "Kitchen Fit Check",
+   "phase": 4,
+   "status": "Erfolgreich getestet",
+   "goal": "Unabhängige technische Prüfung",
+   "description": "16 Prüfgruppen: Raumschluss, Maße bestätigt, Wandlänge, Überlappung, Fenster, Türen/Schwenkbereich, Heizkörper, Fronten öffnen, Bewegungsflächen, Passleisten, Anschlüsse, Nischen, Ergonomie, Raumhöhe, Montage. Kritisch → nicht bestellbereit.",
+   "depends": [
+    30
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Herstellerdaten nötig für Nischenprüfung",
+   "cost": "0 €",
+   "effort": "4 PT",
+   "acceptance": "Tests 3/4 grün; 180+ Raumvarianten ohne kritische Fehler",
+   "tests": "Unit + Sweep",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 35,
+   "title": "Kollisionsprüfung 3D",
+   "phase": 4,
+   "status": "Erfolgreich getestet",
+   "goal": "Keine Überschneidungen",
+   "description": "OBB-SAT im Grundriss + Höhenüberlappung, Schwenkbereiche gegen Korpusse/Wände.",
+   "depends": [
+    34
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Test 4 grün",
+   "tests": "Unit",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 36,
+   "title": "Modulare KI-Schnittstelle",
+   "phase": 5,
+   "status": "Teilweise getestet",
+   "goal": "Anbieterunabhängig",
+   "description": "Offizielle SDKs (Anthropic, OpenAI), OpenAI-kompatibel für lokale Modelle/Gemini; Modell je Aufgabe; Kosten, Limit, Cache, Fehlerabbildung, Verbindungstest; Ausweichmodell bei Ablehnung (Anthropic).",
+   "depends": [
+    2
+   ],
+   "resources": "API-Schlüssel",
+   "external": "OpenAI, Anthropic",
+   "risks": "Preisänderungen; Modellwechsel",
+   "cost": "nutzungsabhängig",
+   "effort": "3 PT",
+   "acceptance": "Echter Aufruf je Anbieter",
+   "tests": "Mock-Tests; Live-Test offen",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 37,
+   "title": "KI-Küchenberater mit Funktionsaufrufen",
+   "phase": 5,
+   "status": "Teilweise getestet",
+   "goal": "Wünsche → Planung",
+   "description": "15 validierte Werkzeuge; ändernde nur als Vorschlag mit Vorschau; Undo; Prompt-Injection-Regeln; Spracheingabe.",
+   "depends": [
+    36,
+    38
+   ],
+   "resources": "API-Schlüssel",
+   "external": "KI-Anbieter",
+   "risks": "Fehlinterpretationen → Vorschau/Bestätigung",
+   "cost": "nutzungsabhängig",
+   "effort": "3 PT",
+   "acceptance": "Test 14 grün; Beispielanfragen aus §9 live",
+   "tests": "Unit; Live offen",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 38,
+   "title": "Regelbasierter Planer (Varianten)",
+   "phase": 5,
+   "status": "Erfolgreich getestet",
+   "goal": "3 technisch plausible Varianten",
+   "description": "Einzeilig, L, U, zweizeilig, Insel; Spüle am Wasseranschluss, Geschirrspüler daneben, Kochfeld mit Abstand, Hochschränke an Zeilenenden, Türschwenkbereiche frei.",
+   "depends": [
+    34
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Sonderformen (G-Küche, Halbinsel, Schrägen) noch nicht",
+   "cost": "0 €",
+   "effort": "4 PT",
+   "acceptance": "Sweep-Test grün",
+   "tests": "Unit",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 39,
+   "title": "Verbesserungsvorschläge",
+   "phase": 5,
+   "status": "Erfolgreich getestet",
+   "goal": "Automatische Optimierung",
+   "description": "Auszüge statt Türen, höhere Hängeschränke, Backofen auf Augenhöhe, Passleisten, günstigere Geräte – mit Preis- und Prüfauswirkung, Übernehmen/Undo.",
+   "depends": [
+    38
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "Kein Vorschlag verschlechtert die Prüfung",
+   "tests": "Unit",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 40,
+   "title": "Budget-Optimierer",
+   "phase": 5,
+   "status": "Erfolgreich getestet",
+   "goal": "Beste Küche im Budget",
+   "description": "Sperren, Pflichtmarken, Reserve, Regler mit Mehr-/Minderbudget, Greedy-Optimierung; 'im Budget' nur bei vollständigen Kosten.",
+   "depends": [
+    43
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Optimierung nur mit vorhandenen Alternativen",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "Tests 5/6/7 grün",
+   "tests": "Unit",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 41,
+   "title": "Stilberatung & Kitchen DNA",
+   "phase": 5,
+   "status": "Implementiert",
+   "goal": "Persönliche Präferenzen",
+   "description": "Stile, Farben, Materialien, Bild-Stilanalyse (KI), Daumen hoch/runter je Variante, Profil einsehen/ändern/löschen.",
+   "depends": [
+    36
+   ],
+   "resources": "–",
+   "external": "KI",
+   "risks": "–",
+   "cost": "nutzungsabhängig",
+   "effort": "2 PT",
+   "acceptance": "Profil beeinflusst Planung",
+   "tests": "manuell",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 42,
+   "title": "KI-Verbrauch, Limits, Zwischenspeicher",
+   "phase": 5,
+   "status": "Teilweise getestet",
+   "goal": "Kostenkontrolle",
+   "description": "Verbrauch je Aufruf, Monatslimit (Gerät/Server), Cache für Analysen, Anzeige in Einstellungen.",
+   "depends": [
+    36
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Limit greift; Cache vermeidet Doppelaufruf",
+   "tests": "API-Test",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 43,
+   "title": "Produktdatenmodell & Import",
+   "phase": 6,
+   "status": "Erfolgreich getestet",
+   "goal": "Belegbare Produkte",
+   "description": "Alle Felder laut §17, Quelle + Zeitpunkt, CSV/JSON-Import mit Validierung, Gleichwertigkeit (identisch/gleichwertig/ähnlich), Systemkompatibilität.",
+   "depends": [
+    3
+   ],
+   "resources": "Händlerdateien",
+   "external": "Händler",
+   "risks": "Keine offenen Feeds",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "Test 8 grün",
+   "tests": "Unit",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 44,
+   "title": "Händleradapter-Architektur",
+   "phase": 6,
+   "status": "Implementiert",
+   "goal": "Erweiterbar je Anbieter",
+   "description": "Adapterstatus ehrlich (Anfrage/Import/manuell/live), Auswahl der 7 passendsten Anbieter, Ausschluss/Bevorzugung, keine Provision im Ranking.",
+   "depends": [
+    43
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Test 15 grün",
+   "tests": "Unit",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 45,
+   "title": "Live-Händleranbindungen",
+   "phase": 6,
+   "status": "Blockiert",
+   "goal": "Echte Preise/Verfügbarkeiten",
+   "description": "Nur über offizielle APIs/Feeds/Partnerverträge (Affiliate-Netzwerke prüfen: z. B. Produktfeeds über Partnerprogramme). Keine Umgehung von Schutzmaßnahmen.",
+   "depends": [
+    44
+   ],
+   "resources": "Partnerverträge",
+   "external": "Händler, Affiliate-Netzwerke",
+   "risks": "Nutzungsbedingungen, Verfügbarkeit",
+   "cost": "ggf. Gebühren",
+   "effort": "je Händler 2–5 PT",
+   "acceptance": "Mind. 1 Händler live mit Quelle/Zeitstempel",
+   "tests": "Integrationstest",
+   "state": "Wartet auf Verträge/Zugänge"
+  },
+  {
+   "nr": 46,
+   "title": "Preisüberwachung (Hintergrunddienst)",
+   "phase": 6,
+   "status": "Offen",
+   "goal": "Benachrichtigung bei Preisänderung",
+   "description": "Server-Job je überwachtem Produkt, Preisverlauf, Wunschpreis, Push/E-Mail. Benötigt #45 als Datenquelle.",
+   "depends": [
+    45,
+    64
+   ],
+   "resources": "Datenquelle",
+   "external": "Händler",
+   "risks": "ohne Datenquelle nicht sinnvoll",
+   "cost": "0 €",
+   "effort": "3 PT",
+   "acceptance": "Preisänderung erzeugt Hinweis",
+   "tests": "Integrationstest",
+   "state": "UI für Verlauf/Wunschpreis vorhanden"
+  },
+  {
+   "nr": 47,
+   "title": "Angebotsvergleich, Top 3, Bewertung",
+   "phase": 6,
+   "status": "Erfolgreich getestet",
+   "goal": "Nachvollziehbare Empfehlung",
+   "description": "Klassifizierung (6 Stufen), 100-Punkte-Bewertung mit änderbarer Gewichtung, Ausschlusskriterien, Datenvollständigkeit, Fingerprint/Vergleichbarkeit, weniger als 3 wenn nötig.",
+   "depends": [
+    43,
+    34
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "Tests 15 grün",
+   "tests": "Unit",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 48,
+   "title": "Strukturierte Angebotsanfrage",
+   "phase": 6,
+   "status": "Implementiert",
+   "goal": "Angebote einholen",
+   "description": "Text mit Planungs-ID, Elementen, Leistungen; Kopieren/E-Mail – nie automatischer Versand.",
+   "depends": [
+    47
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "0,5 PT",
+   "acceptance": "Anfrage vollständig",
+   "tests": "manuell",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 49,
+   "title": "Elektrogeräte-Konfigurator",
+   "phase": 6,
+   "status": "Implementiert",
+   "goal": "Geräte austauschen",
+   "description": "Alternativen (günstigste, Preis-Leistung, hochwertigste, effizienteste), Pflichtmarke/Sperre, Neuprüfung von Maß/Preis.",
+   "depends": [
+    43,
+    34
+   ],
+   "resources": "Produktdaten",
+   "external": "–",
+   "risks": "nur mit importierten Daten",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "Tausch aktualisiert Kosten/Prüfung",
+   "tests": "manuell",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 50,
+   "title": "Excel-Export (17 Blätter)",
+   "phase": 7,
+   "status": "Erfolgreich getestet",
+   "goal": "Auswertung in Excel",
+   "description": "Formeln, Filter, Budgetampel, Hyperlinks, Kennzeichnung Schätzungen, Zeitplan, Betriebskosten.",
+   "depends": [
+    40
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Diagramme (exceljs unterstützt keine) → Daten für Diagramme vorhanden",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "Test 13 grün",
+   "tests": "Unit + Browser-Download",
+   "state": "umgesetzt (ohne native Diagramme)"
+  },
+  {
+   "nr": 51,
+   "title": "PDF-Dokumentation",
+   "phase": 7,
+   "status": "Erfolgreich getestet",
+   "goal": "Weitergabe an Küchenstudios",
+   "description": "Deckblatt, Maße mit Status, bemaßter Grundriss, Stückliste, Kosten, Prüfbericht, offene Punkte.",
+   "depends": [
+    34
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "3D-Bilder/Fotos noch nicht im PDF",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "Gültiges PDF",
+   "tests": "Unit + Browser-Download",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 52,
+   "title": "Angebotsprüfer",
+   "phase": 7,
+   "status": "Implementiert",
+   "goal": "Fremdangebote prüfen",
+   "description": "PDF/Foto → KI-Extraktion → Nutzer prüft jede Position → mit Original verknüpft; fehlende/unklare Leistungen.",
+   "depends": [
+    36,
+    47
+   ],
+   "resources": "API-Schlüssel",
+   "external": "KI",
+   "risks": "PDF-Text nur einfache PDFs; sonst Foto",
+   "cost": "nutzungsabhängig",
+   "effort": "2 PT",
+   "acceptance": "Angebot mit Positionen übernommen",
+   "tests": "manuell mit Schlüssel",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 53,
+   "title": "Projektarchiv & Backups",
+   "phase": 7,
+   "status": "Erfolgreich getestet",
+   "goal": "Datenhoheit",
+   "description": "Archiv (inkl. Medien) exportieren/importieren, tägliche lokale Sicherung, Server-Versionen wiederherstellen.",
+   "depends": [
+    3
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Archivgröße mit Videos",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Test 12 grün",
+   "tests": "Unit",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 54,
+   "title": "Dashboard",
+   "phase": 7,
+   "status": "Implementiert",
+   "goal": "Überblick",
+   "description": "Alle Kennzahlen aus echten Projektdaten, nächste Schritte, Wiedereinstieg.",
+   "depends": [
+    6
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Werte ändern sich mit Projekt",
+   "tests": "Browser-Smoke",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 55,
+   "title": "Betriebskosten 5/10/15 Jahre",
+   "phase": 7,
+   "status": "Implementiert",
+   "goal": "Gesamtkosten",
+   "description": "Aus Herstellerverbrauch, eigene Strom-/Wasserpreise, Annahmen offen.",
+   "depends": [
+    43
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "0,5 PT",
+   "acceptance": "Berechnung nachvollziehbar",
+   "tests": "manuell",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 56,
+   "title": "Kontrollierter Excel-Import",
+   "phase": 7,
+   "status": "Implementiert",
+   "goal": "Änderungen zurückführen",
+   "description": "Budget und Gerätepreise aus der exportierten Datei, jede Änderung einzeln bestätigen.",
+   "depends": [
+    50
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Änderungen erscheinen erst nach Bestätigung",
+   "tests": "manuell",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 57,
+   "title": "LiveScan Companion",
+   "phase": 8,
+   "status": "Implementiert",
+   "goal": "Handy scannt, PC zeigt",
+   "description": "Live-Kanal (SSE): Maße/Fotos-Ereignisse in Echtzeit, Rückmeldungen an das Handy, automatischer Abgleich.",
+   "depends": [
+    15
+   ],
+   "resources": "Server",
+   "external": "–",
+   "risks": "AR-Daten erst mit #026",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "Ereignis erscheint < 2 s am PC",
+   "tests": "Gerätetest",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 58,
+   "title": "AR-Vorschau im Raum",
+   "phase": 8,
+   "status": "Offen",
+   "goal": "Küche im echten Raum",
+   "description": "ARCore/WebXR: geplante Module im Raum platzieren.",
+   "depends": [
+    26
+   ],
+   "resources": "Testgeräte",
+   "external": "ARCore",
+   "risks": "Tracking-Genauigkeit",
+   "cost": "0 €",
+   "effort": "5 PT",
+   "acceptance": "Vorschau auf kompatiblem Gerät",
+   "tests": "Gerätetest",
+   "state": "offen"
+  },
+  {
+   "nr": 59,
+   "title": "Fotorealistische & KI-Visualisierung",
+   "phase": 8,
+   "status": "Offen",
+   "goal": "Realistische Darstellung",
+   "description": "PBR-Materialien/HDRI (geometriegebunden) und optional KI-Bilder (klar als kreativ gekennzeichnet).",
+   "depends": [
+    31
+   ],
+   "resources": "–",
+   "external": "Bild-KI",
+   "risks": "Kosten je Bild",
+   "cost": "nutzungsabhängig",
+   "effort": "5 PT",
+   "acceptance": "Drei Darstellungsarten getrennt",
+   "tests": "manuell",
+   "state": "offen"
+  },
+  {
+   "nr": 60,
+   "title": "Vorher-Nachher-Vorschau",
+   "phase": 8,
+   "status": "Implementiert",
+   "goal": "Vergleich mit Bestand",
+   "description": "Schieberegler Foto ↔ geplante Ansicht, Farbtausch live; perspektivgleicher Abgleich offen.",
+   "depends": [
+    31
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Kamerakalibrierung fehlt",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Regler funktioniert",
+   "tests": "Browser",
+   "state": "umgesetzt (Basis)"
+  },
+  {
+   "nr": 61,
+   "title": "Kitchen Simulator",
+   "phase": 8,
+   "status": "Erfolgreich getestet",
+   "goal": "Arbeitswege prüfen",
+   "description": "Typischer Ablauf, Gesamtweg, Konflikte bei 2 Personen.",
+   "depends": [
+    34
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Wege werden berechnet",
+   "tests": "Unit",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 62,
+   "title": "Smart Storage",
+   "phase": 8,
+   "status": "Erfolgreich getestet",
+   "goal": "Passender Stauraum",
+   "description": "Volumen je Schrankart, Bedarf je Gruppe/Personen (Annahmen), Vorschläge.",
+   "depends": [
+    38
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Innenmaße herstellerabhängig",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Bedarf/Verfügbarkeit angezeigt",
+   "tests": "Unit",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 63,
+   "title": "Familienmodus",
+   "phase": 8,
+   "status": "Teilweise getestet",
+   "goal": "Gemeinsam planen",
+   "description": "Server: Mitglieder mit Rollen (Lesen/Bearbeiten) getestet; App: Bewertungen je Variante. Einladungs-UI, Kommentare, Abstimmungen offen.",
+   "depends": [
+    13
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "3 PT",
+   "acceptance": "Zweites Konto bearbeitet Projekt",
+   "tests": "API-Test",
+   "state": "Server fertig, UI teilweise"
+  },
+  {
+   "nr": 64,
+   "title": "Push-Benachrichtigungen",
+   "phase": 8,
+   "status": "Offen",
+   "goal": "Hinweise auf Updates/Preise",
+   "description": "Firebase Cloud Messaging (Android), Web-Push.",
+   "depends": [
+    13
+   ],
+   "resources": "Firebase-Projekt",
+   "external": "Google",
+   "risks": "Datenschutz",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "Push kommt an",
+   "tests": "Gerätetest",
+   "state": "offen"
+  },
+  {
+   "nr": 65,
+   "title": "Mehrsprachigkeit & weitere Länder",
+   "phase": 8,
+   "status": "Optional",
+   "goal": "Internationalisierung",
+   "description": "Texte auslagern, Währung/Einheiten.",
+   "depends": [
+    10
+   ],
+   "resources": "Übersetzungen",
+   "external": "–",
+   "risks": "–",
+   "cost": "variabel",
+   "effort": "3 PT",
+   "acceptance": "Englisch verfügbar",
+   "tests": "manuell",
+   "state": "optional"
+  },
+  {
+   "nr": 66,
+   "title": "iOS-Version (RoomPlan)",
+   "phase": 8,
+   "status": "Optional",
+   "goal": "iPhone-Nutzer",
+   "description": "Capacitor iOS + RoomPlan/LiDAR.",
+   "depends": [
+    11
+   ],
+   "resources": "Mac, Apple Developer",
+   "external": "Apple",
+   "risks": "Kosten",
+   "cost": "99 USD/Jahr",
+   "effort": "8 PT",
+   "acceptance": "App im TestFlight",
+   "tests": "Gerätetest",
+   "state": "optional"
+  },
+  {
+   "nr": 67,
+   "title": "Update-Funktion Android/Windows",
+   "phase": 9,
+   "status": "Implementiert",
+   "goal": "Sichere Updates",
+   "description": "GitHub Releases, Kanäle, Ed25519-signierte Prüfsummen, SHA-256 (Android nativ), electron-updater + Signaturprüfung, Daten bleiben erhalten.",
+   "depends": [
+    8,
+    11,
+    12
+   ],
+   "resources": "UPDATE_SIGNING_KEY, Android-Keystore",
+   "external": "GitHub",
+   "risks": "Ohne Secrets keine automatische Installation",
+   "cost": "0 €",
+   "effort": "3 PT",
+   "acceptance": "Test 16 grün; Update Alpha n → n+1 auf Gerät",
+   "tests": "Unit; Gerätetest offen",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 68,
+   "title": "Sicherheitsprüfung",
+   "phase": 9,
+   "status": "Offen",
+   "goal": "Produktionsreife",
+   "description": "Abhängigkeits-Audit, Pentest der API (Auth, IDOR, Upload), CSP, Datenschutz-Folgenabschätzung, AV-Verträge mit KI-Anbietern.",
+   "depends": [
+    7
+   ],
+   "resources": "ggf. externer Prüfer",
+   "external": "–",
+   "risks": "–",
+   "cost": "0–2.000 €",
+   "effort": "3 PT",
+   "acceptance": "Bericht ohne kritische Befunde",
+   "tests": "Sicherheitstests",
+   "state": "offen"
+  },
+  {
+   "nr": 69,
+   "title": "Tests auf realen Endgeräten",
+   "phase": 9,
+   "status": "Offen",
+   "goal": "Funktion auf Geräten",
+   "description": "Android (3 Geräte), Windows 10/11, Browser (Chrome, Edge, Firefox, Safari).",
+   "depends": [
+    16
+   ],
+   "resources": "Geräte",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "3 PT",
+   "acceptance": "Testprotokoll",
+   "tests": "manuell",
+   "state": "offen"
+  },
+  {
+   "nr": 70,
+   "title": "Leistungsoptimierung",
+   "phase": 9,
+   "status": "Offen",
+   "goal": "Schneller Start",
+   "description": "Code-Splitting (Exporte, 3D, KI-SDKs nachladen; Bundle derzeit ~3,4 MB), 3D-Optimierung.",
+   "depends": [
+    10
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "2 PT",
+   "acceptance": "Start < 2 s auf Mittelklasse-Handy",
+   "tests": "Messung",
+   "state": "offen"
+  },
+  {
+   "nr": 71,
+   "title": "Benutzerhandbuch & FAQ",
+   "phase": 9,
+   "status": "Implementiert",
+   "goal": "Verständliche Anleitung",
+   "description": "USER-GUIDE.md in der App durchsuchbar; FAQ; kontextbezogene Hinweise.",
+   "depends": [
+    10
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "0 €",
+   "effort": "1 PT",
+   "acceptance": "Alle Pflichtthemen §46 enthalten",
+   "tests": "Review",
+   "state": "umgesetzt"
+  },
+  {
+   "nr": 72,
+   "title": "Windows-Code-Signierung",
+   "phase": 9,
+   "status": "Blockiert",
+   "goal": "Keine SmartScreen-Warnung",
+   "description": "OV/EV-Zertifikat oder Azure Trusted Signing.",
+   "depends": [
+    12
+   ],
+   "resources": "Zertifikat",
+   "external": "CA/Microsoft",
+   "risks": "Kosten",
+   "cost": "ca. 10 USD/Monat (Trusted Signing) bis 600 €/Jahr",
+   "effort": "1 PT",
+   "acceptance": "Signierter Installer",
+   "tests": "CI",
+   "state": "Freigabe/Kosten nötig"
+  },
+  {
+   "nr": 73,
+   "title": "Play-Store-Veröffentlichung",
+   "phase": 9,
+   "status": "Optional",
+   "goal": "Verbreitung",
+   "description": "AAB wird gebaut (mit Keystore); Store-Eintrag, Datenschutzerklärung.",
+   "depends": [
+    11
+   ],
+   "resources": "Google-Play-Konto",
+   "external": "Google",
+   "risks": "Richtlinien",
+   "cost": "25 USD einmalig",
+   "effort": "2 PT",
+   "acceptance": "App im internen Test",
+   "tests": "–",
+   "state": "optional"
+  },
+  {
+   "nr": 74,
+   "title": "Stabile Version 1.0",
+   "phase": 9,
+   "status": "Offen",
+   "goal": "Produktivbetrieb",
+   "description": "Alle Abnahmetests grün, Gerätetests, Sicherheitsprüfung, Hosting, Signaturen.",
+   "depends": [
+    67,
+    68,
+    69,
+    17
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "–",
+   "cost": "–",
+   "effort": "–",
+   "acceptance": "Abnahme durch Auftraggeber",
+   "tests": "alle",
+   "state": "offen"
+  }
+ ]
+}

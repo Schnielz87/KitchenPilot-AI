@@ -1,0 +1,165 @@
+# Build & Release: develop → Alpha-Vorabversion, main → stabile Version (nach Freigabe über Environment "release-stable").
+# Version = 0.1.<Laufnummer> (main) bzw. 0.1.<Laufnummer>-alpha (develop). Diese Datei nicht umbenennen (Laufnummer!).
+name: Build & Release
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: release-${{ github.ref }}, cancel-in-progress: false }
+env:
+  ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      tag: ${{ steps.v.outputs.tag }}
+      prerelease: ${{ steps.v.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - id: v
+        run: |
+          BASE=$(node -p "require('./package.json').version.split('.').slice(0,2).join('.')")
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then V="$BASE.${GITHUB_RUN_NUMBER}"; P=false; else V="$BASE.${GITHUB_RUN_NUMBER}-alpha"; P=true; fi
+          echo "version=$V" >> $GITHUB_OUTPUT; echo "tag=v$V" >> $GITHUB_OUTPUT; echo "prerelease=$P" >> $GITHUB_OUTPUT
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Entwurf der Release anlegen
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          PREV=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          { echo "## KitchenPilot AI ${{ steps.v.outputs.version }}"; echo; echo "Kanal: $([ '${{ steps.v.outputs.prerelease }}' = 'true' ] && echo Alpha || echo Stabil)"; echo; echo "### Änderungen"; git log --pretty='- %s' ${PREV:+$PREV..}HEAD | head -60; } > notes.md
+          gh release create "${{ steps.v.outputs.tag }}" --draft --target "$GITHUB_SHA" --title "KitchenPilot AI ${{ steps.v.outputs.version }}" --notes-file notes.md $([ '${{ steps.v.outputs.prerelease }}' = 'true' ] && echo --prerelease)
+
+  web:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build:web
+        env:
+          APP_VERSION: ${{ needs.prepare.outputs.version }}
+          UPDATE_PUBLIC_KEY: ${{ vars.UPDATE_PUBLIC_KEY }}
+          DEFAULT_SERVER_URL: ${{ vars.DEFAULT_SERVER_URL }}
+      - run: cd apps/web/dist && zip -qr ../../../KitchenPilot-AI-Web.zip .
+      - name: Server-Paket
+        run: npm run build -w @kitchenpilot/server && cp server/.env.example server/dist/ && cd server && zip -qr ../KitchenPilot-AI-Server.zip dist Dockerfile
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release upload "${{ needs.prepare.outputs.tag }}" KitchenPilot-AI-Web.zip KitchenPilot-AI-Server.zip --clobber
+
+  android:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm run build:web
+        env:
+          APP_VERSION: ${{ needs.prepare.outputs.version }}
+          UPDATE_PUBLIC_KEY: ${{ vars.UPDATE_PUBLIC_KEY }}
+          DEFAULT_SERVER_URL: ${{ vars.DEFAULT_SERVER_URL }}
+      - run: cd apps/web && npx cap sync android
+      - name: Signaturschlüssel (nur aus Secrets)
+        env: { KS: '${{ secrets.ANDROID_KEYSTORE_BASE64 }}' }
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > $RUNNER_TEMP/kp.jks; echo "KP_KEYSTORE_FILE=$RUNNER_TEMP/kp.jks" >> $GITHUB_ENV; else echo "::warning::ANDROID_KEYSTORE_BASE64 fehlt – es wird eine Test-APK mit Debug-Signatur erstellt."; fi
+      - name: APK/AAB bauen
+        working-directory: apps/web/android
+        env:
+          KP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KP_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ARGS="-PappVersionCode=$((GITHUB_RUN_NUMBER*10)) -PappVersionName=${{ needs.prepare.outputs.version }} --no-daemon"
+          if [ -n "$KP_KEYSTORE_FILE" ]; then
+            ./gradlew assembleRelease bundleRelease $ARGS
+            cp app/build/outputs/apk/release/app-release.apk ../../../KitchenPilot-AI.apk
+            cp app/build/outputs/bundle/release/app-release.aab ../../../KitchenPilot-AI-PlayStore.aab
+          else
+            ./gradlew assembleDebug $ARGS
+            cp app/build/outputs/apk/debug/app-debug.apk ../../../KitchenPilot-AI.apk
+          fi
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release upload "${{ needs.prepare.outputs.tag }}" KitchenPilot-AI.apk $(ls KitchenPilot-AI-PlayStore.aab 2>/dev/null) --clobber
+
+  windows:
+    needs: prepare
+    runs-on: windows-latest
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+        env: { ELECTRON_SKIP_BINARY_DOWNLOAD: '' }
+      - run: npm run build:web
+        env:
+          APP_VERSION: ${{ needs.prepare.outputs.version }}
+          UPDATE_PUBLIC_KEY: ${{ vars.UPDATE_PUBLIC_KEY }}
+          DEFAULT_SERVER_URL: ${{ vars.DEFAULT_SERVER_URL }}
+      - run: node scripts/set-version.mjs "${{ needs.prepare.outputs.version }}"
+        env: { UPDATE_PUBLIC_KEY: '${{ vars.UPDATE_PUBLIC_KEY }}' }
+      - name: Windows-Installer bauen
+        working-directory: apps/desktop
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+        run: npm run dist:win
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd apps/desktop/release
+          gh release upload "${{ needs.prepare.outputs.tag }}" KitchenPilot-AI-Setup.exe KitchenPilot-AI-Setup.exe.blockmap latest.yml --clobber
+
+  publish:
+    needs: [prepare, web, android, windows]
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'main' && 'release-stable' || 'release-alpha' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Prüfsummen erzeugen und signieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          mkdir dl && gh release download "${{ needs.prepare.outputs.tag }}" -D dl
+          rm -f dl/SHA256SUMS.txt dl/SHA256SUMS.txt.sig
+          node scripts/sign-sums.mjs dl
+          gh release upload "${{ needs.prepare.outputs.tag }}" dl/SHA256SUMS.txt $(ls dl/SHA256SUMS.txt.sig 2>/dev/null) --clobber
+      - name: Veröffentlichen
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release edit "${{ needs.prepare.outputs.tag }}" --draft=false
+
+  pages:
+    needs: [prepare, publish]
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions: { pages: write, id-token: write, contents: read }
+    environment: { name: github-pages }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build:web
+        env:
+          APP_VERSION: ${{ needs.prepare.outputs.version }}
+          DEFAULT_SERVER_URL: ${{ vars.DEFAULT_SERVER_URL }}
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: apps/web/dist, retention-days: 1 }
+      - uses: actions/deploy-pages@v4

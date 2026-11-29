@@ -1,0 +1,37 @@
+# Übergabe / Wiedereinstieg
+
+- **Aktuelle Version:** 0.1.x-alpha (Version entsteht in CI: `0.1.<Laufnummer>-alpha` auf `develop`)
+- **GitHub-Branch:** `develop` (Repository `Schnielz87/KitchenPilot-AI`); `main` = stabil, nur nach Freigabe
+- **Letzter relevanter Commit:** siehe `git log -1 develop` (Commit „Dokumentation, CI/CD, Android, Windows …“)
+- **Letzter abgeschlossener Masterpunkt:** #053 Projektarchiv & Backups (alle „Erfolgreich getestet“ in MASTER-TODO.md)
+- **Aktuell in Bearbeitung:** #008 CI/CD-Grundlage, #016 erste installierbare Testversionen (erster CI-Lauf)
+
+## Offene Aufgaben (Priorität)
+1. Ergebnis des CI-Laufs „Build & Release“ prüfen, Fehler (v. a. Windows-Job) beheben.
+2. Auftraggeber: Secrets/Variablen setzen (INSTALLATION.md), Server-Hosting entscheiden.
+3. #025 AR-Machbarkeit (ARCore) auf echten Geräten, danach #026.
+4. #020 Medien-Synchronisierung (Fotos zum Server).
+5. #070 Code-Splitting, #063 Familienmodus-Oberfläche, #046 Preisüberwachung (nach #045).
+
+## Bekannte Fehler
+Siehe KNOWN-ISSUES.md.
+
+## Technische Blockaden
+Keine Händler-APIs, kein Server-Hosting, keine Signatur-Secrets, keine KI-Schlüssel in der Entwicklungsumgebung (KI nur mit Attrappen getestet).
+
+## Letzte Testergebnisse
+Kern 29/29, Server 14/14, Typprüfung fehlerfrei, Web-Build ok, Browser-Smoke ohne Konsolenfehler, Android-Release-Build lokal ok (TEST-REPORT.md).
+
+## Nächste konkrete Schritte für eine neue Sitzung
+```bash
+git clone https://github.com/Schnielz87/KitchenPilot-AI && cd KitchenPilot-AI && git checkout develop
+ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci && npm run typecheck && npm test
+```
+Dann CLAUDE.md lesen, MASTER-TODO.md abarbeiten, nach jedem Abschnitt `docs/roadmap.json` + `npm run docs:roadmap`, CHANGELOG, CURRENT-STATUS, PROJECT-STATE.json und diese Datei aktualisieren.
+
+## Benötigte Zugangsdaten (nur Namen – niemals Werte im Repo)
+`UPDATE_SIGNING_KEY`, `UPDATE_PUBLIC_KEY` (öffentlich), `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`,
+Server: `SERVER_KEK`, `ANTHROPIC_API_KEY`/`OPENAI_API_KEY` (optional), `SMTP_URL`.
+
+## Hinweis Sichtbarkeit
+Das Repository ist derzeit **öffentlich**. Der Masterprompt sieht privaten Code vor. Wird es privat gestellt, funktioniert die Update-Prüfung der Apps (öffentliche GitHub-API) nicht mehr → dann Releases in ein separates öffentliches Download-Repo veröffentlichen (`UPDATE_REPO` in `packages/core/src/update.ts` anpassen).

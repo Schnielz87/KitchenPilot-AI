@@ -1,1 +1,240 @@
-# Benutzeranleitung (Platzhalter)
+# KitchenPilot AI – Benutzeranleitung
+
+## Willkommen
+
+### Was KitchenPilot AI für Sie tut
+KitchenPilot AI hilft Ihnen, Ihre neue Küche ohne Fachkenntnisse zu planen: Sie erfassen Ihre Küche, nennen Ihre Wünsche und Ihr Budget, und die App erstellt technisch geprüfte Küchenvarianten in 2D und 3D, berechnet die Kosten und vergleicht Angebote. KitchenPilot ist herstellerunabhängig und erfindet keine Maße, Preise oder Produkte.
+
+### Die Farben der Maße
+- **Grün – bestätigt:** Sie haben selbst gemessen. Nur grüne Maße sind bestellrelevant.
+- **Blau – sensorgestützt:** z. B. AR-Messung. Bitte vor einer Bestellung nachmessen.
+- **Gelb – geschätzt:** aus Foto, Referenzobjekt oder KI. Überprüfung empfohlen.
+- **Rot – unbekannt oder widersprüchlich:** Bitte messen.
+
+## Installation
+
+### Android-App installieren
+1. Öffnen Sie auf dem Smartphone die Release-Seite von KitchenPilot AI auf GitHub (Bereich „Releases“).
+2. Laden Sie die Datei `KitchenPilot-AI.apk` herunter.
+3. Tippen Sie auf die Datei. Android fragt, ob Ihr Browser Apps installieren darf – erlauben Sie dies einmalig.
+4. Bestätigen Sie die Installation. Die App erscheint als „KitchenPilot AI“.
+
+### Windows-Anwendung installieren
+1. Laden Sie `KitchenPilot-AI-Setup.exe` von der Release-Seite herunter.
+2. Starten Sie die Datei. Erscheint „Der Computer wurde durch Windows geschützt“, klicken Sie auf **Weitere Informationen → Trotzdem ausführen** (die Anwendung ist derzeit noch nicht kommerziell signiert).
+3. Folgen Sie dem Installationsassistenten. Ihre Daten liegen später unter `%APPDATA%\KitchenPilot AI`.
+
+### Webversion nutzen
+1. Öffnen Sie die Webadresse von KitchenPilot AI im Browser (Chrome, Edge, Firefox oder Safari).
+2. Optional: Über das Browsermenü **„App installieren“** bzw. **„Zum Startbildschirm hinzufügen“** wird KitchenPilot als PWA installiert.
+3. Einschränkungen der Webversion: keine AR-Vermessung, KI-Schlüssel nur für die laufende Sitzung, Dateien werden als Download gespeichert.
+
+## Konto und Server
+
+### Benutzerkonto erstellen
+1. Öffnen Sie **Einstellungen → Konto & Geräte**.
+2. Tragen Sie die Adresse Ihres KitchenPilot-Servers ein und klicken Sie auf **Verbindung testen**.
+3. Geben Sie E-Mail-Adresse und ein Passwort (mindestens 10 Zeichen) ein und klicken Sie auf **Konto erstellen**.
+4. Optional: Richten Sie unter **Zwei-Faktor-Anmeldung** eine Authenticator-App ein.
+
+Ohne Konto funktioniert KitchenPilot vollständig auf diesem Gerät; Konto und Server benötigen Sie für Synchronisierung, Geräteverbindung und KI über den Server.
+
+### Passwort vergessen
+1. Geben Sie unter **Einstellungen → Konto** Ihre E-Mail-Adresse ein und klicken Sie auf **Passwort vergessen?**.
+2. Öffnen Sie den Link aus der E-Mail innerhalb von 30 Minuten und legen Sie ein neues Passwort fest. Alle Geräte werden dabei abgemeldet.
+
+### Geräte verwalten
+Unter **Einstellungen → Konto & Geräte → Geräte anzeigen** sehen Sie alle angemeldeten und gekoppelten Geräte. Mit **Trennen** entziehen Sie einem Gerät sofort den Zugriff.
+
+## KI-Verbindung einrichten
+
+### Welche Möglichkeiten es gibt
+- **Aus:** Alle Funktionen außer KI-Berater, Bild- und Angebotsanalyse sind nutzbar.
+- **Über den KitchenPilot-Server (empfohlen):** Der Schlüssel liegt verschlüsselt auf dem Server, nie auf dem Gerät.
+- **Direkt von diesem Gerät:** Ihr eigener API-Schlüssel wird in der Android-App im Android-Keystore bzw. unter Windows mit der Windows-Datenschutz-API gespeichert. Im Browser gilt er nur für die laufende Sitzung.
+
+### Schritt für Schritt
+1. Öffnen Sie **Einstellungen → KI-Verbindung**.
+2. Wählen Sie den Anbieter (Anthropic Claude oder OpenAI).
+3. Fügen Sie Ihren API-Schlüssel ein und klicken Sie auf **Speichern** (bzw. **Auf Server speichern**).
+4. Klicken Sie auf **Verbindung prüfen**.
+5. Legen Sie ein monatliches Ausgabenlimit fest.
+
+Hinweis: Ein ChatGPT- oder Claude-Abonnement enthält keine API-Nutzung. API-Schlüssel erhalten Sie in der Entwicklerkonsole des Anbieters; die Abrechnung erfolgt nach Verbrauch.
+
+## Küche erfassen
+
+### Raum anlegen
+1. Öffnen Sie **Raum & Maße → Wände** und klicken Sie auf **Rechteckigen Raum anlegen** (oder fügen Sie Wände einzeln hinzu).
+2. Messen Sie jede Wand am Boden von Ecke zu Ecke und tragen Sie den Wert in Millimetern ein. Eingetragene Werte gelten als von Ihnen gemessen (grün).
+3. Tragen Sie die Raumhöhe ein.
+4. Ändern Sie bei schrägen Ecken oder Vorsprüngen den Winkel zur nächsten Wand.
+
+Schließt der Raum nicht (z. B. gegenüberliegende Wände unterschiedlich lang), weist KitchenPilot darauf hin – bitte nachmessen.
+
+### Fenster, Türen, Anschlüsse, Hindernisse
+1. **Fenster & Türen:** Wand wählen, Abstand vom Wandanfang, Breite, Höhe und bei Fenstern die Brüstungshöhe eintragen; bei Türen die Öffnungsrichtung.
+2. **Anschlüsse:** Wasser, Abwasser, Herdanschluss, Steckdosen. Kennzeichnen Sie, ob Sie den Anschluss gesehen haben oder nur vermuten.
+3. **Hindernisse & Bestand:** Heizkörper, Säulen, Rohre sowie Geräte, die Sie weiterverwenden möchten.
+
+### Küche scannen und fotografieren
+1. Öffnen Sie **Raum & Maße → Fotos & Scan-Assistent**.
+2. Der Scan-Assistent zeigt, welche Aufnahmen und Maße noch fehlen, z. B. „Bitte fotografieren Sie den Bereich unterhalb der Spüle“. Optional werden die Hinweise vorgelesen.
+3. Fotografieren Sie jede Wand vollständig von der gegenüberliegenden Seite. Zu dunkle oder unscharfe Fotos werden sofort gemeldet.
+4. Mit **KI-Analyse** erkennt die KI sichtbare Objekte und Anschlüsse. Die Ergebnisse sind Hinweise und Schätzungen – niemals bestätigte Maße.
+
+Aus einem gewöhnlichen Foto lässt sich keine millimetergenaue Vermessung ableiten.
+
+### Messen mit Referenzobjekt
+1. Kleben Sie ein DIN-A4-Blatt flach an dieselbe Wand wie die gesuchte Strecke (z. B. Fensterbreite).
+2. Fotografieren Sie frontal und wählen Sie **Messen mit Referenz**.
+3. Tippen Sie Anfang und Ende des Blattes, dann Anfang und Ende der Zielstrecke an.
+4. Bestätigen Sie, dass beides in derselben Ebene liegt. Das Ergebnis wird als Schätzung (gelb) übernommen.
+
+### Maße überprüfen
+Unter **Raum & Maße → Maße prüfen** sehen Sie alle bestellrelevanten Maße mit Status und Quelle. Messen Sie gelbe, blaue und rote Werte nach und bestätigen Sie sie. Erst dann kann eine Planung als bestellbereit freigegeben werden.
+
+### Geräteprüfung
+Unter **Raum & Maße → Geräteprüfung** zeigt KitchenPilot, welche Erfassungsverfahren Ihr Gerät unterstützt (Kamera, ARCore, Tiefensensor, Bluetooth).
+
+## Wünsche und Budget
+
+### Budget festlegen
+1. Öffnen Sie **Wünsche & Budget**.
+2. Tragen Sie das maximale Gesamtbudget in Euro ein und legen Sie fest, ob es Lieferung und Montage einschließt.
+3. Wählen Sie eine Reserve für Unvorhergesehenes (empfohlen 10 %).
+
+Eine Planung gilt nur dann als „im Budget“, wenn alle Kosten bekannt sind – geschätzte Kosten zählen mit ihrem Höchstwert, plus Reserve.
+
+### Wünsche und Kitchen DNA
+Wählen Sie Stil, Farben, Materialien, Geräte und Markenwünsche. **Verbindliche** Markenwünsche werden nie automatisch ersetzt; Angebote ohne diese Marke werden ausgeschlossen. Laden Sie ein Bild Ihrer Lieblingsküche hoch, um Stilmerkmale per KI zu übernehmen. Ihr Profil (Kitchen DNA) können Sie jederzeit einsehen, ändern oder löschen.
+
+## Küche planen
+
+### Küchenvarianten erstellen
+1. Öffnen Sie **Küchenplanung** und klicken Sie auf **3 Varianten erzeugen**.
+2. KitchenPilot erstellt: bestes Preis-Leistungs-Verhältnis, beste Raumnutzung und bestes Design.
+3. Weitere Varianten mit bestimmter Küchenform (einzeilig, zweizeilig, L, U, Insel) erhalten Sie über **Weitere Variante**.
+4. Mit 👍/👎 bewerten Sie Varianten.
+
+### Grundriss und 3D bearbeiten
+1. Klicken Sie im Grundriss oder in der 3D-Ansicht auf ein Element.
+2. Ziehen Sie es im Grundriss entlang der Wand oder ändern Sie Breite, Position, Typ und Türanschlag im Bereich **Element**.
+3. Gesperrte Elemente werden von KI und Optimierer nicht verändert.
+4. Rückgängig/Wiederholen: **Strg+Z / Strg+Y**.
+
+2D- und 3D-Ansicht nutzen dieselben Daten – jede Änderung erscheint sofort in beiden.
+
+### Geräte austauschen
+1. Öffnen Sie in der Küchenplanung den Bereich **Geräte**.
+2. Wählen Sie ein Gerät aus Ihrer Produktliste oder nutzen Sie die Schnellwahl (günstigste, beste Preis-Leistung, hochwertigste, energieeffizienteste).
+3. Einbaumaße, Belüftung, Preis und Budget werden automatisch neu geprüft.
+
+Produkte erfassen oder importieren Sie unter **Anbieter & Angebote → Produkte**.
+
+### Verbesserungen, Stauraum, Abläufe
+- **Verbessern:** Vorschläge wie Auszüge statt Türen oder Backofen auf Augenhöhe – mit Preisänderung und technischer Auswirkung, übernehmen mit einem Klick.
+- **Stauraum:** verfügbarer und benötigter Stauraum für Geschirr, Töpfe, Vorräte usw.
+- **Abläufe:** Laufwege beim Kochen und Konflikte, wenn zwei Personen gleichzeitig arbeiten.
+
+### Technische Prüfung
+Unter **Technische Prüfung** sehen Sie erfolgreich geprüfte Punkte, Warnungen, kritische Fehler, fehlende Informationen und Lösungsvorschläge. Kritische Fehler (z. B. eine Tür, die nicht öffnen kann) verhindern die Freigabe als bestellbereit. Elektrische, sanitäre und bauliche Änderungen müssen von einem Fachbetrieb ausgeführt werden.
+
+## Angebote und Kosten
+
+### Angebote vergleichen
+1. Öffnen Sie **Anbieter & Angebote → Die besten Angebote** und klicken Sie auf **Angebote aus vorhandenen Daten zusammenstellen**.
+2. KitchenPilot zeigt bis zu drei belastbare Angebote mit Bewertung (max. 100 Punkte), Datenvollständigkeit und Einstufung (z. B. „Unverbindliche Kostenschätzung“).
+3. Öffnen Sie ein Angebot bis zur einzelnen Position.
+
+Derzeit ist kein Händler live angebunden. Echte Preise erhalten Sie, indem Sie eine Produkt- oder Angebotsdatei importieren oder ein Angebot hochladen.
+
+### Angebot anfragen
+Unter **Angebot anfragen** entsteht eine vollständige Anfrage mit allen Elementen und Leistungen. Kopieren Sie den Text oder öffnen Sie ihn in Ihrem E-Mail-Programm. KitchenPilot versendet niemals selbstständig Anfragen.
+
+### Bestehendes Angebot prüfen
+1. Öffnen Sie **Angebot prüfen** und laden Sie das Angebot eines Küchenstudios als PDF oder Foto hoch.
+2. Die KI erkennt Positionen und Preise und markiert fehlende oder unklare Leistungen.
+3. Prüfen Sie jede Position gegen das Original und klicken Sie auf **Geprüft – Angebot übernehmen**.
+
+### Kosten und Budget-Optimierer
+Unter **Kosten & Budget** sehen Sie bestätigte, geschätzte und offene Kosten getrennt. Unbekannte Kosten werden nie mit 0 € angesetzt. Mit dem Budgetregler sehen Sie, was mehr Budget ermöglicht oder welche Einsparungen nötig wären; **Automatisch optimieren** setzt günstigere Alternativen ein, ohne gesperrte Komponenten und Pflichtmarken anzutasten.
+
+## Smartphone und PC verbinden
+
+### Am PC weiterplanen (QR-Code)
+1. Melden Sie sich auf dem Smartphone an und öffnen Sie das Projekt.
+2. Klicken Sie am PC auf **Geräte verbinden → QR-Code anzeigen**.
+3. Tippen Sie auf dem Smartphone auf **QR-Code am PC scannen** und scannen Sie den Code.
+4. Das Projekt erscheint vollständig am PC. Der PC benötigt keine Kamera.
+
+Der QR-Code ist 5 Minuten gültig, nur einmal nutzbar und enthält keine Zugangs- oder Projektdaten.
+
+### Alternative: Kopplungscode
+Tippen Sie auf dem Smartphone auf **Kopplungscode erzeugen** und geben Sie den Code am PC unter **Kopplungscode eingeben** ein.
+
+### LiveScan Companion
+Sind beide Geräte verbunden, erscheinen neue Maße und Fotos des Smartphones in Echtzeit am PC. Über das Eingabefeld senden Sie Hinweise zurück, z. B. „Bitte die rechte Ecke neben dem Fenster erneut erfassen“.
+
+## Exportieren und sichern
+
+### Excel-Datei exportieren
+**Export & Sicherung → XLSX herunterladen** erstellt eine Auswertung mit 17 Tabellenblättern, Formeln, Filtern, Budgetampel und Produktlinks. Geänderte Budgets oder Gerätepreise können Sie unter **Änderungen aus Excel übernehmen** zurückführen – jede Änderung bestätigen Sie einzeln.
+
+### PDF-Datei exportieren
+**PDF herunterladen** erstellt eine Projektdokumentation zur Weitergabe an Küchenstudios. Unbestätigte Maße und geschätzte Kosten sind darin gekennzeichnet.
+
+### Projekte sichern und wiederherstellen
+- **Projektarchiv:** vollständige Sicherung inklusive Fotos; wiederherstellen unter **Projekte → Projektarchiv importieren**.
+- **Automatische Sicherungen:** täglich eine Sicherung je Projekt auf dem Gerät (die letzten 14).
+- **Versionsverlauf:** Nach der Synchronisierung speichert der Server jeden Stand; frühere Versionen öffnen Sie als Kopie.
+- **Gerätewechsel:** auf dem neuen Gerät anmelden und unter **Projekte → Auf dem Server** laden – oder Projektarchiv importieren.
+
+## Software aktualisieren
+
+### Updates installieren
+1. Öffnen Sie **Einstellungen → Updates** und klicken Sie auf **Jetzt prüfen**.
+2. Ist ein Update verfügbar, klicken Sie auf **Update herunterladen und installieren**.
+3. Android fragt beim ersten Mal, ob KitchenPilot Updates installieren darf – erlauben Sie dies.
+
+Updates werden nur installiert, wenn Signatur und Prüfsumme stimmen. Ihre Projekte und Einstellungen bleiben erhalten. Den Update-Kanal (stabil, beta, alpha, Entwicklung) wählen Sie in derselben Ansicht.
+
+## Häufige Fehler beheben
+
+### Der Raum schließt nicht
+Gegenüberliegende Wände sind unterschiedlich lang oder ein Winkel ist nicht 90°. Messen Sie beide Wände erneut am Boden und prüfen Sie die Winkel.
+
+### Server nicht erreichbar
+Prüfen Sie die Internetverbindung und die Serveradresse unter **Einstellungen → Konto**. Ihre Arbeit wird lokal gespeichert und automatisch abgeglichen, sobald die Verbindung wieder besteht.
+
+### Konflikt bei der Synchronisierung
+Wurde dasselbe Projekt gleichzeitig auf zwei Geräten geändert, übernimmt KitchenPilot den Serverstand und sichert Ihren lokalen Stand als eigenes Projekt „… (Konflikt …)“. Es gehen keine Daten verloren.
+
+### KI antwortet nicht
+Prüfen Sie unter **Einstellungen → KI-Verbindung** Schlüssel, Anbieter und Ausgabenlimit und klicken Sie auf **Verbindung prüfen**. Ein KI-Fehler verändert Ihre Projektdaten nie.
+
+### Kamera funktioniert nicht
+Erlauben Sie KitchenPilot den Kamerazugriff in den Geräteeinstellungen. Alternativ laden Sie Fotos aus der Galerie hoch oder geben den Kopplungscode manuell ein.
+
+### Update wird abgelehnt
+Die Signatur oder Prüfsumme stimmt nicht oder der Download war unvollständig. Prüfen Sie erneut; die bisherige Version bleibt unverändert installiert.
+
+## Häufige Fragen (FAQ)
+
+### Erfindet die KI Preise oder Maße?
+Nein. Preise stammen aus Händlerdateien, Angeboten oder sind als Richtwert-Schätzung gekennzeichnet. Maße der KI sind immer gelb (geschätzt) und nie bestellrelevant.
+
+### Welche Händler sind angebunden?
+Derzeit keiner live. KitchenPilot berücksichtigt bis zu sieben Anbieter (z. B. IKEA, XXXLutz, Höffner, mömax, ROLLER, OBI, Möbel Martin, regionale Küchenstudios) über Angebotsanfragen, Dateiimporte und geprüfte Angebote.
+
+### Beeinflussen Provisionen das Ranking?
+Nein. Die Bewertung berücksichtigt ausschließlich Preis, Funktion, Qualität, Wünsche und Service – die Gewichtung können Sie selbst ändern.
+
+### Wo liegen meine Daten?
+Auf Ihrem Gerät. Nur wenn Sie sich anmelden, zusätzlich verschlüsselt übertragen auf dem KitchenPilot-Server. Sie können Ihre Daten jederzeit exportieren und löschen.
+
+### Was kostet die KI?
+Je nach Anbieter und Modell wenige Cent pro Beratung; Bildanalysen kosten mehr. Ihren Verbrauch sehen Sie unter **Einstellungen → KI-Verbindung**; ein Monatslimit verhindert Überraschungen.
+
+### Kann ich ohne Internet arbeiten?
+Ja. Raumerfassung, Planung, Prüfung, Kosten und Export funktionieren offline. Synchronisierung und KI benötigen eine Verbindung.

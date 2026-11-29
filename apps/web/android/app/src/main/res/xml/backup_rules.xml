@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Projekte (WebView-Speicher) dürfen per Android-Sicherung übertragen werden; Schlüssel nicht (gerätegebunden). -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="kp_secure.xml" />
+</full-backup-content>
