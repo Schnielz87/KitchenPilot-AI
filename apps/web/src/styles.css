@@ -159,3 +159,39 @@ tr.sel { background: var(--info-bg); }
 .btn.chatgpt { width: 100%; background: var(--text); color: var(--bg); border-color: var(--text); min-height: 46px; font-size: 1rem; }
 .spinner { width: 18px; height: 18px; border: 3px solid var(--border); border-top-color: var(--brand); border-radius: 50%; display: inline-block; animation: kp-spin 0.8s linear infinite; }
 @keyframes kp-spin { to { transform: rotate(360deg); } }
+
+/* ---------- Planungsassistent ---------- */
+.assistant { max-width: 720px; margin: 0 auto; }
+.phase-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.phase { font-size: .78rem; font-weight: 600; color: var(--muted); padding: 3px 10px; border-radius: 99px; background: var(--surface-2); }
+.phase.current { background: var(--brand); color: var(--on-brand); }
+.phase.done { color: var(--ok); }
+.assistant > .bar { margin-bottom: 14px; }
+.question { padding: 22px; }
+.q-title { font-size: 1.45rem; margin: 6px 0 8px; }
+.q-help { font-size: .95rem; }
+.small-caps { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; }
+.q-input { display: flex; align-items: center; gap: 10px; margin: 14px 0; }
+.q-input input { font-size: 1.8rem; font-weight: 700; padding: 10px 14px; max-width: 220px; min-height: 60px; }
+.q-input.small input { font-size: 1.2rem; min-height: 46px; max-width: 160px; }
+.q-input .unit { font-size: 1.3rem; color: var(--muted); font-weight: 600; }
+.options { display: grid; gap: 10px; margin: 14px 0; }
+.option { display: flex; align-items: center; gap: 12px; text-align: left; width: 100%; padding: 14px 16px; border-radius: 12px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; min-height: 56px; }
+.option:hover { border-color: var(--brand-2); }
+.option.selected { border-color: var(--brand); background: var(--info-bg); }
+.option b { display: block; font-size: 1.02rem; }
+.option small { display: block; color: var(--muted); font-size: .85rem; margin-top: 2px; }
+.option.compact { width: auto; min-height: 44px; padding: 8px 14px; flex-direction: column; align-items: flex-start; gap: 0; }
+.option .swatch { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); flex: none; }
+.option .tick { width: 26px; height: 26px; border-radius: 7px; border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: var(--brand); flex: none; }
+.option.selected .tick { border-color: var(--brand); }
+.wall-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.wall-pick .option.compact { width: 100%; }
+.q-actions { display: flex; gap: 10px; align-items: center; margin-top: 16px; }
+.btn.big { min-height: 50px; padding: 10px 24px; font-size: 1.05rem; }
+.sketch { margin: 10px 0; text-align: center; }
+.sketch svg { width: 100%; max-width: 360px; height: auto; }
+.answer-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; text-align: left; padding: 10px 0; border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text); font: inherit; cursor: pointer; }
+.answer-row b { text-align: right; }
+.answer-row .muted { grid-column: 2; text-align: right; font-size: .8rem; }
+@media (max-width: 900px) { .question { padding: 16px; } .q-title { font-size: 1.25rem; } }

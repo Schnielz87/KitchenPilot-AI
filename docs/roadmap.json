@@ -1469,6 +1469,26 @@
    "acceptance": "Für 3 Händler vollständige oder nachvollziehbar teilweise Angebote mit Links",
    "tests": "Unit (Belegpflicht, offene Positionen, Domainbeschränkung); Live-Test offen",
    "state": "umgesetzt; mit Attrappen getestet"
+  },
+  {
+   "nr": 77,
+   "title": "Planungsassistent (geführtes Beratungsgespräch)",
+   "phase": 4,
+   "status": "Teilweise getestet",
+   "goal": "Laien ohne Fachwissen Schritt für Schritt zur Küchenvorschau führen",
+   "description": "27 Fragen in drei Phasen (Ist-Zustand, Bedarf, Gestaltung), eine Frage pro Bildschirm, Raumskizze, cm-Eingabe, Zurück/Überspringen/Ändern, Gestaltungswünsche fließen in die Planung (Schubladen, Regale, Kochfeldabzug, Backofen-Hochschrank, Farbe, Griffe, Arbeitsplatte), automatische Vorschau.",
+   "depends": [
+    38,
+    34
+   ],
+   "resources": "–",
+   "external": "–",
+   "risks": "Sonderformen (L-Raum, Schrägen) nur über Raum-Editor",
+   "cost": "0 €",
+   "effort": "3 PT",
+   "acceptance": "Nutzer erhält ohne Hilfe eine Vorschau; Gerätetest",
+   "tests": "Unit (Ablauf, Zurück, bedingte Fragen, Vorschau ohne kritische Fehler); Browser-Durchlauf",
+   "state": "umgesetzt"
   }
  ]
 }

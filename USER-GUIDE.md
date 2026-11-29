@@ -11,6 +11,32 @@ KitchenPilot AI hilft Ihnen, Ihre neue Küche ohne Fachkenntnisse zu planen: Sie
 - **Gelb – geschätzt:** aus Foto, Referenzobjekt oder KI. Überprüfung empfohlen.
 - **Rot – unbekannt oder widersprüchlich:** Bitte messen.
 
+## Der Planungsassistent (Start)
+
+### So funktioniert der Assistent
+Beim Öffnen der App startet der **Planungsassistent**. Er stellt Ihnen – wie ein Küchenberater im Gespräch – eine Frage nach der anderen:
+1. **Ihr Raum heute:** Raumform, Länge der Küchenwand (Wand A), Raumtiefe, Raumhöhe, Tür, Fenster, Wasser- und Herdanschluss, Heizkörper, Geräte zum Weiterverwenden.
+2. **Ihr Bedarf:** Personen im Haushalt, Körpergröße, wie oft Sie kochen, gewünschte Geräte, Backofen auf Augenhöhe, Kochfeld, Dunstabzug, Küchenform, Budget.
+3. **Ihre neue Küche:** Stil, Frontfarbe, matt oder glänzend, Griffe, Öffnungsart (Soft-Close, Antippen, Klappen), Schubladen oder Türen, Hängeschränke oder Regale, Arbeitsplatte.
+
+Danach plant KitchenPilot automatisch drei **Küchenvorschauen** mit 3D-Ansicht, Grundriss und grober Kostenschätzung.
+
+### Messen leicht gemacht
+- Maße geben Sie in **Zentimetern** ein.
+- **Wand A** ist die Wand, an der Ihre Küche hauptsächlich stehen soll. B ist rechts davon, C gegenüber, D links.
+- Abstände messen Sie immer von der **rechten Ecke**, wenn Sie vor der Wand stehen. Die Skizze markiert diese Ecke mit einem Punkt.
+
+### Zurück, überspringen, ändern
+- **‹ Zurück** öffnet die vorige Frage.
+- **Später beantworten** überspringt eine Frage.
+- **Alle Antworten ansehen / ändern** zeigt alle Antworten; tippen Sie eine an, um sie zu ändern. Die Vorschau wird danach neu geplant.
+
+### Nach der Vorschau
+- **Preise bei Händlern suchen** – automatische Recherche bei IKEA, XXXLutz, Höffner u. a.
+- **Mit dem KI-Berater anpassen** – z. B. „mehr Stauraum“ oder „günstiger“.
+- **Selbst im Detail bearbeiten** – Schränke verschieben, Türanschlag, Maße (Bereich „Küche“).
+- **Als PDF/Excel speichern.**
+
 ## Installation
 
 ### Android-App installieren

@@ -257,7 +257,7 @@ export function planVariant(project: Pick<Project, 'room' | 'wishes'>, opts: Pla
 
   const wanted = wishes.appliances.length ? wishes.appliances : DEFAULT_APPLIANCES;
   const has = (c: ApplianceCategory) => wanted.includes(c);
-  const tallOven = has('oven') && (strategy !== 'value' || (wishes.bodyHeightCm ?? 0) >= 185 || !!wishes.accessibility);
+  const tallOven = has('oven') && (wishes.highOven ?? (strategy !== 'value' || (wishes.bodyHeightCm ?? 0) >= 185 || !!wishes.accessibility));
   const cooktopW = strategy === 'design' ? 800 : 600;
   const sinkW = strategy === 'value' ? 600 : 800;
 

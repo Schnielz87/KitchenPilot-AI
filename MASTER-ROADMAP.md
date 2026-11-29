@@ -3,7 +3,7 @@
 > Erzeugt aus `docs/roadmap.json` (`npm run docs:roadmap`). Statuskategorien: Offen, Geplant, In Bearbeitung, Implementiert, Teilweise getestet, Erfolgreich getestet, Abgenommen, Blockiert, Optional.
 > „Abgenommen“ vergibt ausschließlich der Auftraggeber.
 
-**Stand:** Erfolgreich getestet: 17 · Implementiert: 21 · Teilweise getestet: 17 · Blockiert: 3 · Offen: 12 · Geplant: 1 · Optional: 5 (gesamt 76)
+**Stand:** Erfolgreich getestet: 17 · Implementiert: 21 · Teilweise getestet: 18 · Blockiert: 3 · Offen: 12 · Geplant: 1 · Optional: 5 (gesamt 77)
 
 ## Übersicht
 
@@ -85,6 +85,7 @@
 | #074 | Stabile Version 1.0 | 9 Produktionsreife | Offen |
 | #075 | Mit ChatGPT anmelden (ChatGPT-Abo) | 5 KI-Küchendesigner | Teilweise getestet |
 | #076 | Automatische Händler-Webrecherche | 6 Anbieter und Produkte | Teilweise getestet |
+| #077 | Planungsassistent (geführtes Beratungsgespräch) | 4 Küchenplanung | Teilweise getestet |
 
 ## Phase 1: Fundament
 
@@ -617,6 +618,21 @@
 - **Geschätzter Aufwand:** 1 PT
 - **Abnahmekriterien:** Test 4 grün
 - **Testanforderungen:** Unit
+- **Aktueller Stand:** umgesetzt
+
+### Master #077: Planungsassistent (geführtes Beratungsgespräch)
+
+- **Status:** Teilweise getestet
+- **Zielsetzung:** Laien ohne Fachwissen Schritt für Schritt zur Küchenvorschau führen
+- **Beschreibung:** 27 Fragen in drei Phasen (Ist-Zustand, Bedarf, Gestaltung), eine Frage pro Bildschirm, Raumskizze, cm-Eingabe, Zurück/Überspringen/Ändern, Gestaltungswünsche fließen in die Planung (Schubladen, Regale, Kochfeldabzug, Backofen-Hochschrank, Farbe, Griffe, Arbeitsplatte), automatische Vorschau.
+- **Abhängigkeiten:** #038, #034
+- **Benötigte Ressourcen:** –
+- **Externe Schnittstellen:** –
+- **Technische Risiken:** Sonderformen (L-Raum, Schrägen) nur über Raum-Editor
+- **Kostenauswirkungen:** 0 €
+- **Geschätzter Aufwand:** 3 PT
+- **Abnahmekriterien:** Nutzer erhält ohne Hilfe eine Vorschau; Gerätetest
+- **Testanforderungen:** Unit (Ablauf, Zurück, bedingte Fragen, Vorschau ohne kritische Fehler); Browser-Durchlauf
 - **Aktueller Stand:** umgesetzt
 
 ## Phase 5: KI-Küchendesigner

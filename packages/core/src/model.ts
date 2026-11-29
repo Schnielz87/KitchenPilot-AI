@@ -198,6 +198,16 @@ export interface BrandWish {
 }
 
 export interface Wishes {
+  /** Antworten aus dem Planungsassistenten (Gestaltung/Ausstattung). Alle optional. */
+  highOven?: boolean;
+  cooktopType?: 'induction' | 'ceramic' | 'gas';
+  hoodType?: 'wall' | 'downdraft' | 'none';
+  drawerPreference?: 'many' | 'mixed' | 'doors';
+  wallCabinets?: 'cabinets' | 'shelves' | 'none';
+  doorMechanism?: 'softclose' | 'push' | 'flaps';
+  frontFinish?: 'matt' | 'gloss' | 'wood';
+  handleStyle?: 'handleless' | 'bar' | 'knob' | 'recessed';
+  worktopStyle?: string;
   householdSize?: number;
   bodyHeightCm?: number;
   cookingHabits?: string;
@@ -364,6 +374,8 @@ export interface Project {
   settings: ProjectSettings;
   /** Projekt enthält ausdrücklich gekennzeichnete Demodaten. */
   demo?: boolean;
+  /** Fortschritt des Planungsassistenten (beantwortete/übersprungene Fragen). */
+  interview?: { done: string[] };
 }
 
 export interface ProjectSettings {

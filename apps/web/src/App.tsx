@@ -5,6 +5,7 @@ import { APP_VERSION, desktop, platform } from './lib/platform';
 import { checkForUpdate } from './lib/update';
 import { useAutoSync, useLiveSync } from './lib/live';
 import { Dashboard } from './screens/Dashboard';
+import { AssistantScreen } from './screens/Assistant';
 import { Projects } from './screens/Projects';
 import { RoomScreen } from './screens/Room';
 import { WishesScreen } from './screens/Wishes';
@@ -20,7 +21,8 @@ import { HelpScreen } from './screens/Help';
 import { PasswordReset } from './screens/PasswordReset';
 
 const NAV: { path: string; label: string; ico: string; needsProject?: boolean; section?: string }[] = [
-  { path: '/', label: 'Übersicht', ico: '◧' },
+  { path: '/', label: 'Planungsassistent', ico: '✎', needsProject: true },
+  { path: '/uebersicht', label: 'Übersicht', ico: '◧' },
   { path: '/projekte', label: 'Projekte', ico: '▤' },
   { path: '/raum', label: 'Raum & Maße', ico: '⬚', needsProject: true, section: 'Planung' },
   { path: '/wuensche', label: 'Wünsche & Budget', ico: '♡', needsProject: true },
@@ -34,7 +36,8 @@ const NAV: { path: string; label: string; ico: string; needsProject?: boolean; s
   { path: '/einstellungen', label: 'Einstellungen', ico: '⚙' },
   { path: '/hilfe', label: 'Hilfe & Handbuch', ico: '?' },
 ];
-const MOBILE = ['/', '/raum', '/planung', '/kosten', '/berater'];
+const MOBILE = ['/', '/planung', '/angebote', '/berater'];
+const MOBILE_LABEL: Record<string, string> = { '/': 'Assistent', '/planung': 'Küche', '/angebote': 'Angebote', '/berater': 'KI-Berater' };
 
 export function App() {
   const route = useRoute();
@@ -90,7 +93,7 @@ export function App() {
 
   const screen = (() => {
     switch (route.path) {
-      case '/': return <Dashboard />;
+      case '/uebersicht': return <Dashboard />;
       case '/projekte': return <Projects />;
       case '/koppeln': return <ConnectScreen params={route.params} />;
       case '/einstellungen': return <SettingsScreen />;
@@ -99,6 +102,7 @@ export function App() {
     }
     if (!current) return <div className="empty">Projekt wird vorbereitet …</div>;
     switch (route.path) {
+      case '/': return <AssistantScreen />;
       case '/raum': return <RoomScreen />;
       case '/wuensche': return <WishesScreen />;
       case '/planung': return <PlanScreen />;
@@ -107,7 +111,7 @@ export function App() {
       case '/kosten': return <CostsScreen />;
       case '/berater': return <AdvisorScreen />;
       case '/export': return <ExportScreen />;
-      default: return <Dashboard />;
+      default: return <AssistantScreen />;
     }
   })();
 
@@ -126,7 +130,7 @@ export function App() {
     </nav>
     <main className="main">{screen}</main>
     <nav className="mobile-nav" aria-label="Navigation">
-      {MOBILE.map((p) => { const n = NAV.find((x) => x.path === p)!; return <button key={p} className={route.path === p ? 'active' : ''} onClick={() => open(p)}><span className="ico" aria-hidden>{n.ico}</span>{n.label.split(' ')[0]}</button>; })}
+      {MOBILE.map((p) => { const n = NAV.find((x) => x.path === p)!; return <button key={p} className={route.path === p ? 'active' : ''} onClick={() => open(p)}><span className="ico" aria-hidden>{n.ico}</span>{MOBILE_LABEL[p]}</button>; })}
       <button className={!MOBILE.includes(route.path) ? 'active' : ''} onClick={() => go('/projekte')}><span className="ico">☰</span>Mehr</button>
     </nav>
     {t && <div className={`toast ${t.kind}`} role="status">{t.text}</div>}
