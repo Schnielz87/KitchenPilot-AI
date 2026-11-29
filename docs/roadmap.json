@@ -147,7 +147,7 @@
    "nr": 8,
    "title": "CI/CD-Grundlage",
    "phase": 1,
-   "status": "In Bearbeitung",
+   "status": "Erfolgreich getestet",
    "goal": "Reproduzierbare Builds & Releases",
    "description": "GitHub Actions: Tests, Typprüfung, Audit; Builds Web/Android/Windows; signierte Prüfsummen; Releases (develop=Alpha, main=stabil nach Freigabe).",
    "depends": [
@@ -160,7 +160,7 @@
    "effort": "2 PT",
    "acceptance": "Erster grüner Lauf mit allen Release-Dateien",
    "tests": "CI-Lauf",
-   "state": "Workflows angelegt, erster Lauf ausstehend"
+   "state": "Lauf 46232805109: Tests, Web, Android, Windows, Veröffentlichung grün"
   },
   {
    "nr": 9,
@@ -203,7 +203,7 @@
    "nr": 11,
    "title": "Android-App (APK)",
    "phase": 2,
-   "status": "Implementiert",
+   "status": "Teilweise getestet",
    "goal": "Native Android-App",
    "description": "Capacitor 8 mit eigenen Plugins: Keystore-Ablage, Update-Installer (SHA-256), ARCore/Tiefensensor-Prüfung; Kamera/QR über WebView.",
    "depends": [
@@ -216,13 +216,13 @@
    "effort": "4 PT",
    "acceptance": "Installierbare APK, startet, Kamera/QR funktionieren",
    "tests": "CI-Build, Gerätetest",
-   "state": "Projekt angelegt; CI-Build ausstehend"
+   "state": "APK wird in CI gebaut (v0.1.4-alpha, Debug-Signatur bis Keystore-Secret gesetzt); Gerätetest offen"
   },
   {
    "nr": 12,
    "title": "Windows-Anwendung (EXE)",
    "phase": 2,
-   "status": "Implementiert",
+   "status": "Teilweise getestet",
    "goal": "Desktop für große Monitore",
    "description": "Electron 45 + NSIS-Installer, eigenes app://-Schema, CSP, DPAPI-Schlüsselablage, Vollbild, Tastenkürzel, separates Chatfenster, Speichern-Dialog.",
    "depends": [
@@ -235,7 +235,7 @@
    "effort": "3 PT",
    "acceptance": "Installer installiert, startet, Updates funktionieren",
    "tests": "CI-Build, manueller Test",
-   "state": "angelegt; CI-Build ausstehend"
+   "state": "Setup.exe wird in CI gebaut (v0.1.4-alpha); Test auf Windows offen"
   },
   {
    "nr": 13,
@@ -299,7 +299,7 @@
    "nr": 16,
    "title": "Erste installierbare Testversionen",
    "phase": 2,
-   "status": "In Bearbeitung",
+   "status": "Teilweise getestet",
    "goal": "Frühe, prüfbare Versionen",
    "description": "Alpha-Releases mit APK, Setup.exe, Web-ZIP, Server-ZIP, SHA256SUMS.",
    "depends": [
@@ -314,7 +314,7 @@
    "effort": "1 PT",
    "acceptance": "Release mit allen Dateien vorhanden",
    "tests": "CI",
-   "state": "ausstehend (erster Push)"
+   "state": "Release v0.1.4-alpha veröffentlicht; Installation auf Geräten offen"
   },
   {
    "nr": 17,

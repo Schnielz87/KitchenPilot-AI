@@ -1,13 +1,13 @@
 # Übergabe / Wiedereinstieg
 
-- **Aktuelle Version:** 0.1.x-alpha (Version entsteht in CI: `0.1.<Laufnummer>-alpha` auf `develop`)
+- **Aktuelle Version:** 0.1.4-alpha (https://github.com/Schnielz87/KitchenPilot-AI/releases/tag/v0.1.4-alpha)
 - **GitHub-Branch:** `develop` (Repository `Schnielz87/KitchenPilot-AI`); `main` = stabil, nur nach Freigabe
 - **Letzter relevanter Commit:** siehe `git log -1 develop` (Commit „Dokumentation, CI/CD, Android, Windows …“)
 - **Letzter abgeschlossener Masterpunkt:** #053 Projektarchiv & Backups (alle „Erfolgreich getestet“ in MASTER-TODO.md)
-- **Aktuell in Bearbeitung:** #008 CI/CD-Grundlage, #016 erste installierbare Testversionen (erster CI-Lauf)
+- **Aktuell in Bearbeitung:** #069 Gerätetests, #017 Hosting (wartet auf Freigabe). CI/CD (#008) erfolgreich getestet.
 
 ## Offene Aufgaben (Priorität)
-1. Ergebnis des CI-Laufs „Build & Release“ prüfen, Fehler (v. a. Windows-Job) beheben.
+1. Entwürfe v0.1.2-alpha und v0.1.3-alpha (aus abgebrochenen Läufen) können gelöscht werden.
 2. Auftraggeber: Secrets/Variablen setzen (INSTALLATION.md), Server-Hosting entscheiden.
 3. #025 AR-Machbarkeit (ARCore) auf echten Geräten, danach #026.
 4. #020 Medien-Synchronisierung (Fotos zum Server).
@@ -20,7 +20,7 @@ Siehe KNOWN-ISSUES.md.
 Keine Händler-APIs, kein Server-Hosting, keine Signatur-Secrets, keine KI-Schlüssel in der Entwicklungsumgebung (KI nur mit Attrappen getestet).
 
 ## Letzte Testergebnisse
-Kern 29/29, Server 14/14, Typprüfung fehlerfrei, Web-Build ok, Browser-Smoke ohne Konsolenfehler, Android-Release-Build lokal ok (TEST-REPORT.md).
+Kern 32/32, Server 14/14, Typprüfung fehlerfrei, Web-Build ok, Browser-Smoke ohne Konsolenfehler, Android-Release-Build lokal ok (TEST-REPORT.md).
 
 ## Nächste konkrete Schritte für eine neue Sitzung
 ```bash

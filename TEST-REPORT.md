@@ -5,12 +5,12 @@ Stand: 2026-11-29 · Umgebung: Linux-Container, Node 22.23, Chromium (Playwright
 ## Automatisierte Tests – Ergebnis
 | Paket | Tests | Ergebnis |
 |---|---|---|
-| `packages/core` (Vitest) | 29 | ✅ alle bestanden |
+| `packages/core` (Vitest) | 32 | ✅ alle bestanden |
 | `server` (Vitest, Fastify inject, SQLite im Speicher) | 14 | ✅ alle bestanden |
 | Typprüfung core/web/server (tsc) | – | ✅ fehlerfrei |
 | Web-Build (Vite) | – | ✅ |
 | Android-Release-Build lokal (Gradle, unsigniert) | – | ✅ kompiliert (inkl. nativer Plugins) |
-| Windows-Installer | – | ⏳ nur in CI (windows-latest) prüfbar |
+| CI-Lauf „Build & Release“ (Linux + Windows) | – | ✅ v0.1.4-alpha: APK, Setup.exe, Web, Server, SHA256SUMS |
 
 ## Pflichtszenarien §45
 | Nr. | Szenario | Art | Ergebnis |

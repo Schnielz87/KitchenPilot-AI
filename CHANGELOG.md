@@ -16,3 +16,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 - Android-Plugins: Keystore-Ablage, Update-Installer, ARCore-/Tiefensensor-Prüfung. Windows: DPAPI, Updates mit Ed25519-Prüfung.
 - CI/CD: Tests, Builds, signierte Prüfsummen, Alpha-/Stabil-Releases.
 - Dokumentation: Roadmap (74 Masterpunkte), Architektur, Sicherheit, Datenmodell, API, Handbuch, Tests, Kosten, Übergabe.
+
+## [0.1.4-alpha] – 2026-11-29
+Erste veröffentlichte Vorabversion (Alpha): APK (Debug-Signatur), Windows-Installer (unsigniert), Web- und Server-Paket, SHA256SUMS (unsigniert, bis `UPDATE_SIGNING_KEY` gesetzt ist).
+### Behoben
+- Release-Workflow: ungültiges YAML, Electron-Version für electron-builder fest.
+### Geändert
+- Excel-/PDF-Bibliotheken werden erst beim Export geladen (Start-Bundle 3,4 → 2,0 MB).

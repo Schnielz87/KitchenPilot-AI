@@ -2,11 +2,6 @@
 
 > Erzeugt aus `docs/roadmap.json`. Erledigt = „Erfolgreich getestet“ (Abnahme durch Auftraggeber steht aus).
 
-## In Bearbeitung (2)
-
-- [ ] **#008 CI/CD-Grundlage** – Workflows angelegt, erster Lauf ausstehend. Abnahme: Erster grüner Lauf mit allen Release-Dateien
-- [ ] **#016 Erste installierbare Testversionen** – ausstehend (erster Push). Abnahme: Release mit allen Dateien vorhanden
-
 ## Blockiert (3)
 
 - [ ] **#005 Google- und Apple-Anmeldung** – Wartet auf Zugangsdaten des Auftraggebers. Abnahme: Login mit beiden Anbietern
@@ -32,13 +27,11 @@
 
 - [ ] **#025 AR-Machbarkeitsprüfung (ARCore/Depth)** – geplant. Abnahme: Messabweichung dokumentiert
 
-## Implementiert (23)
+## Implementiert (21)
 
 - [ ] **#002 Architekturentscheidung** – ARCHITECTURE.md. Abnahme: ADR dokumentiert, keine doppelte Geschäftslogik
 - [ ] **#007 Sicherheitskonzept** – SECURITY.md. Abnahme: SECURITY.md; Tests 16/17 grün
 - [ ] **#009 Prüfung ChatGPT-Kontoverknüpfung** – ARCHITECTURE.md §KI. Abnahme: Entscheidung dokumentiert
-- [ ] **#011 Android-App (APK)** – Projekt angelegt; CI-Build ausstehend. Abnahme: Installierbare APK, startet, Kamera/QR funktionieren
-- [ ] **#012 Windows-Anwendung (EXE)** – angelegt; CI-Build ausstehend. Abnahme: Installer installiert, startet, Updates funktionieren
 - [ ] **#018 Fotos, Video, Qualitätsprüfung** – umgesetzt; Medien-Sync offen (#020). Abnahme: Unscharfe/dunkle Fotos werden gemeldet
 - [ ] **#021 Referenzobjekt-Messung** – umgesetzt. Abnahme: Schätzung gelb, nicht bestellrelevant
 - [ ] **#022 Intelligenter Scan-Assistent** – umgesetzt (ohne Live-Kamera-Overlay). Abnahme: Liste reagiert auf Projektstand
@@ -58,13 +51,16 @@
 - [ ] **#067 Update-Funktion Android/Windows** – umgesetzt. Abnahme: Test 16 grün; Update Alpha n → n+1 auf Gerät
 - [ ] **#071 Benutzerhandbuch & FAQ** – umgesetzt. Abnahme: Alle Pflichtthemen §46 enthalten
 
-## Teilweise getestet (12)
+## Teilweise getestet (15)
 
 - [ ] **#004 Benutzerverwaltung (E-Mail/Passwort)** – Server fertig; UI vorhanden, E2E offen. Abnahme: Server-Tests grün; UI-Ende-zu-Ende auf Gerät
 - [ ] **#006 Projektverwaltung** – umgesetzt. Abnahme: Projekt anlegen/öffnen/löschen/importieren; Schritt wird gemerkt
 - [ ] **#010 Webanwendung & PWA** – umgesetzt. Abnahme: Alle Bereiche ohne Konsolenfehler; mobil nutzbar
+- [ ] **#011 Android-App (APK)** – APK wird in CI gebaut (v0.1.4-alpha, Debug-Signatur bis Keystore-Secret gesetzt); Gerätetest offen. Abnahme: Installierbare APK, startet, Kamera/QR funktionieren
+- [ ] **#012 Windows-Anwendung (EXE)** – Setup.exe wird in CI gebaut (v0.1.4-alpha); Test auf Windows offen. Abnahme: Installer installiert, startet, Updates funktionieren
 - [ ] **#014 Synchronisierung & Konflikterkennung** – umgesetzt. Abnahme: Test 11 grün; Gerätetest mit 2 Geräten
 - [ ] **#015 Kitchen Sync – QR-Kopplung** – umgesetzt. Abnahme: Tests 9/10 grün; Ende-zu-Ende Handy↔PC
+- [ ] **#016 Erste installierbare Testversionen** – Release v0.1.4-alpha veröffentlicht; Installation auf Geräten offen. Abnahme: Release mit allen Dateien vorhanden
 - [ ] **#030 Interaktiver 2D-Grundriss** – umgesetzt. Abnahme: Verschieben ändert dieselben Daten wie 3D
 - [ ] **#031 3D-Modell** – umgesetzt. Abnahme: Geometrie identisch zu 2D
 - [ ] **#033 Raumeditor** – umgesetzt. Abnahme: Rechteck, L-Raum, Vorsprung erfassbar
@@ -81,10 +77,11 @@
 - [ ] **#066 iOS-Version (RoomPlan)** – optional. Abnahme: App im TestFlight
 - [ ] **#073 Play-Store-Veröffentlichung** – optional. Abnahme: App im internen Test
 
-## Erfolgreich getestet (16)
+## Erfolgreich getestet (17)
 
 - [x] #001 Repository-Grundstruktur & Projektdokumentation
 - [x] #003 Datenmodell
+- [x] #008 CI/CD-Grundlage
 - [x] #013 Server & gemeinsame Datenbasis
 - [x] #019 Manuelle Bemaßung & Measure Confidence
 - [x] #034 Kitchen Fit Check

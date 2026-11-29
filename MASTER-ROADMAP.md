@@ -3,7 +3,7 @@
 > Erzeugt aus `docs/roadmap.json` (`npm run docs:roadmap`). Statuskategorien: Offen, Geplant, In Bearbeitung, Implementiert, Teilweise getestet, Erfolgreich getestet, Abgenommen, Blockiert, Optional.
 > „Abgenommen“ vergibt ausschließlich der Auftraggeber.
 
-**Stand:** Erfolgreich getestet: 16 · Implementiert: 23 · Teilweise getestet: 12 · Blockiert: 3 · In Bearbeitung: 2 · Offen: 12 · Geplant: 1 · Optional: 5 (gesamt 74)
+**Stand:** Erfolgreich getestet: 17 · Implementiert: 21 · Teilweise getestet: 15 · Blockiert: 3 · Offen: 12 · Geplant: 1 · Optional: 5 (gesamt 74)
 
 ## Übersicht
 
@@ -16,15 +16,15 @@
 | #005 | Google- und Apple-Anmeldung | 1 Fundament | Blockiert |
 | #006 | Projektverwaltung | 1 Fundament | Teilweise getestet |
 | #007 | Sicherheitskonzept | 1 Fundament | Implementiert |
-| #008 | CI/CD-Grundlage | 1 Fundament | In Bearbeitung |
+| #008 | CI/CD-Grundlage | 1 Fundament | Erfolgreich getestet |
 | #009 | Prüfung ChatGPT-Kontoverknüpfung | 1 Fundament | Implementiert |
 | #010 | Webanwendung & PWA | 2 Plattformübergreifende Basis | Teilweise getestet |
-| #011 | Android-App (APK) | 2 Plattformübergreifende Basis | Implementiert |
-| #012 | Windows-Anwendung (EXE) | 2 Plattformübergreifende Basis | Implementiert |
+| #011 | Android-App (APK) | 2 Plattformübergreifende Basis | Teilweise getestet |
+| #012 | Windows-Anwendung (EXE) | 2 Plattformübergreifende Basis | Teilweise getestet |
 | #013 | Server & gemeinsame Datenbasis | 2 Plattformübergreifende Basis | Erfolgreich getestet |
 | #014 | Synchronisierung & Konflikterkennung | 2 Plattformübergreifende Basis | Teilweise getestet |
 | #015 | Kitchen Sync – QR-Kopplung | 2 Plattformübergreifende Basis | Teilweise getestet |
-| #016 | Erste installierbare Testversionen | 2 Plattformübergreifende Basis | In Bearbeitung |
+| #016 | Erste installierbare Testversionen | 2 Plattformübergreifende Basis | Teilweise getestet |
 | #017 | Server-Betrieb (Hosting, Domain, Backups) | 2 Plattformübergreifende Basis | Offen |
 | #018 | Fotos, Video, Qualitätsprüfung | 3 Raumerfassung | Implementiert |
 | #019 | Manuelle Bemaßung & Measure Confidence | 3 Raumerfassung | Erfolgreich getestet |
@@ -193,7 +193,7 @@
 
 ### Master #008: CI/CD-Grundlage
 
-- **Status:** In Bearbeitung
+- **Status:** Erfolgreich getestet
 - **Zielsetzung:** Reproduzierbare Builds & Releases
 - **Beschreibung:** GitHub Actions: Tests, Typprüfung, Audit; Builds Web/Android/Windows; signierte Prüfsummen; Releases (develop=Alpha, main=stabil nach Freigabe).
 - **Abhängigkeiten:** #001
@@ -204,7 +204,7 @@
 - **Geschätzter Aufwand:** 2 PT
 - **Abnahmekriterien:** Erster grüner Lauf mit allen Release-Dateien
 - **Testanforderungen:** CI-Lauf
-- **Aktueller Stand:** Workflows angelegt, erster Lauf ausstehend
+- **Aktueller Stand:** Lauf 46232805109: Tests, Web, Android, Windows, Veröffentlichung grün
 
 ### Master #009: Prüfung ChatGPT-Kontoverknüpfung
 
@@ -240,7 +240,7 @@
 
 ### Master #011: Android-App (APK)
 
-- **Status:** Implementiert
+- **Status:** Teilweise getestet
 - **Zielsetzung:** Native Android-App
 - **Beschreibung:** Capacitor 8 mit eigenen Plugins: Keystore-Ablage, Update-Installer (SHA-256), ARCore/Tiefensensor-Prüfung; Kamera/QR über WebView.
 - **Abhängigkeiten:** #010
@@ -251,11 +251,11 @@
 - **Geschätzter Aufwand:** 4 PT
 - **Abnahmekriterien:** Installierbare APK, startet, Kamera/QR funktionieren
 - **Testanforderungen:** CI-Build, Gerätetest
-- **Aktueller Stand:** Projekt angelegt; CI-Build ausstehend
+- **Aktueller Stand:** APK wird in CI gebaut (v0.1.4-alpha, Debug-Signatur bis Keystore-Secret gesetzt); Gerätetest offen
 
 ### Master #012: Windows-Anwendung (EXE)
 
-- **Status:** Implementiert
+- **Status:** Teilweise getestet
 - **Zielsetzung:** Desktop für große Monitore
 - **Beschreibung:** Electron 45 + NSIS-Installer, eigenes app://-Schema, CSP, DPAPI-Schlüsselablage, Vollbild, Tastenkürzel, separates Chatfenster, Speichern-Dialog.
 - **Abhängigkeiten:** #010
@@ -266,7 +266,7 @@
 - **Geschätzter Aufwand:** 3 PT
 - **Abnahmekriterien:** Installer installiert, startet, Updates funktionieren
 - **Testanforderungen:** CI-Build, manueller Test
-- **Aktueller Stand:** angelegt; CI-Build ausstehend
+- **Aktueller Stand:** Setup.exe wird in CI gebaut (v0.1.4-alpha); Test auf Windows offen
 
 ### Master #013: Server & gemeinsame Datenbasis
 
@@ -315,7 +315,7 @@
 
 ### Master #016: Erste installierbare Testversionen
 
-- **Status:** In Bearbeitung
+- **Status:** Teilweise getestet
 - **Zielsetzung:** Frühe, prüfbare Versionen
 - **Beschreibung:** Alpha-Releases mit APK, Setup.exe, Web-ZIP, Server-ZIP, SHA256SUMS.
 - **Abhängigkeiten:** #008, #011, #012
@@ -326,7 +326,7 @@
 - **Geschätzter Aufwand:** 1 PT
 - **Abnahmekriterien:** Release mit allen Dateien vorhanden
 - **Testanforderungen:** CI
-- **Aktueller Stand:** ausstehend (erster Push)
+- **Aktueller Stand:** Release v0.1.4-alpha veröffentlicht; Installation auf Geräten offen
 
 ### Master #017: Server-Betrieb (Hosting, Domain, Backups)
 

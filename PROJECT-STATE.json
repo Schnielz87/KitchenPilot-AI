@@ -2,29 +2,28 @@
   "project": "KitchenPilot AI",
   "repository": "Schnielz87/KitchenPilot-AI",
   "branch": "develop",
-  "version": "0.1.x-alpha",
+  "version": "0.1.4-alpha",
   "schemaVersion": 1,
   "updated": "2026-11-29",
   "phase": "Phase 1–2 (Fundament, plattformübergreifende Basis); Teile von 3–7 umgesetzt",
   "lastCompletedMaster": "#053 Projektarchiv & Backups (erfolgreich getestet)",
   "currentMaster": [
-    "#008 CI/CD-Grundlage",
-    "#016 Erste installierbare Testversionen"
+    "#069 Tests auf realen Endgeräten",
+    "#017 Server-Hosting (Freigabe)"
   ],
   "roadmapStatus": {
-    "Erfolgreich getestet": 16,
-    "Implementiert": 23,
-    "Teilweise getestet": 12,
+    "Erfolgreich getestet": 17,
+    "Implementiert": 21,
+    "Teilweise getestet": 15,
     "Blockiert": 3,
-    "In Bearbeitung": 2,
     "Offen": 12,
     "Geplant": 1,
     "Optional": 5
   },
   "tests": {
     "core": {
-      "count": 29,
-      "passed": 29
+      "count": 32,
+      "passed": 32
     },
     "server": {
       "count": 14,
@@ -58,5 +57,6 @@
     "AR-Machbarkeitsprüfung #025",
     "Medien-Synchronisierung #020",
     "Gerätetests #069"
-  ]
+  ],
+  "lastRelease": "https://github.com/Schnielz87/KitchenPilot-AI/releases/tag/v0.1.4-alpha"
 }

@@ -1,11 +1,11 @@
 # Aktueller Stand – KitchenPilot AI
 
-**Version:** 0.1.x-alpha (Entwicklungsstand) · **Branch:** `develop` · **Datum:** 2026-11-29
+**Version:** 0.1.4-alpha (erste Release mit APK und Setup.exe) · **Branch:** `develop` · **Datum:** 2026-11-29
 
 ## Kurzfassung
-Die Fachlogik (Planung, Prüfung, Kosten, Budget, Angebote, KI-Werkzeuge, Exporte) ist umgesetzt und mit 43 automatisierten Tests abgesichert –
+Die Fachlogik (Planung, Prüfung, Kosten, Budget, Angebote, KI-Werkzeuge, Exporte) ist umgesetzt und mit 46 automatisierten Tests abgesichert –
 alle 17 Pflichtszenarien des Masterprompts sind automatisiert grün (Szenario 9/12 zusätzlich noch auf echten Geräten zu prüfen).
-Web-App/PWA läuft fehlerfrei im Browser; Android-Projekt baut lokal; Windows-Installer und Releases entstehen in GitHub Actions.
+Web-App/PWA läuft fehlerfrei im Browser; Android-Projekt baut lokal; Release v0.1.4-alpha mit APK und Windows-Installer wurde in GitHub Actions erfolgreich gebaut und veröffentlicht.
 
 ## Funktionen je Plattform
 | Funktion | Web/PWA | Android | Windows |
@@ -32,4 +32,4 @@ Web-App/PWA läuft fehlerfrei im Browser; Android-Projekt baut lokal; Windows-In
 5. OAuth (Google/Apple), Windows-Code-Signierung
 
 ## Roadmap-Stand
-Siehe [MASTER-ROADMAP.md](MASTER-ROADMAP.md): 74 Masterpunkte – 16 erfolgreich getestet, 12 teilweise getestet, 23 implementiert, 2 in Bearbeitung, 1 geplant, 12 offen, 3 blockiert, 5 optional.
+Siehe [MASTER-ROADMAP.md](MASTER-ROADMAP.md): 74 Masterpunkte – 17 erfolgreich getestet, 21 implementiert, 15 teilweise getestet, 3 blockiert, 12 offen, 1 geplant, 5 optional.
